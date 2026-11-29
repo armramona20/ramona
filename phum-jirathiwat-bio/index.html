@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประวัติ ภูมิ จิราธิวัฒน์</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root{ --ink:#0a0c11; --navy:#0f1b2d; --gold:#D9B26A; --gold2:#F2D9A0; --cream:#F5EFE3; --red:#C8323C; --mute:#9aa3b2 }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;height:100%;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Kanit',sans-serif;color:#fff}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ink);transform-origin:center;flex:none}
+  .scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+  .abs{position:absolute}
+  .full{left:0;width:100%;text-align:center}
+  .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{position:absolute;inset:0}
+  .mask{overflow:hidden;display:block;padding:0 24px}
+  .mask>span{display:inline-block}
+  .h1{font-weight:800;line-height:1.15}
+  .sh{text-shadow:0 8px 30px rgba(0,0,0,.6)}
+  .gold{color:var(--gold2)}
+  .chip{display:inline-flex;align-items:center;gap:18px;padding:12px 44px;border-radius:999px;font-weight:600;font-size:58px;white-space:nowrap}
+  .line{display:inline-block;height:4px;width:180px;background:var(--gold);vertical-align:middle}
+  .card{position:absolute;overflow:hidden;border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.5)}
+  .card img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+  .num{font-family:'Inter Tight',sans-serif;font-weight:900;font-variant-numeric:tabular-nums}
+  .panel{position:absolute;border-radius:32px;background:rgba(255,255,255,.06);border:2px solid rgba(217,178,106,.35)}
+
+  #grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.06;mix-blend-mode:overlay}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+  #fade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
+  #progress{position:absolute;top:0;left:0;height:8px;background:var(--gold)}
+
+  /* s01 hook */
+  #s01 .shade{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,.5) 52%,rgba(0,0,0,.95) 78%)}
+  #s01 img.cover{object-position:50% 15%;filter:grayscale(.35)}
+  #s01 .k{top:200px}
+  #s01 .k span{background:var(--red);font-weight:800;font-size:66px}
+  #s01 .l1{top:1000px;font-size:84px;font-weight:600}
+  #s01 .l2{top:1110px;font-size:84px;font-weight:600}
+  #s01 .l3{top:1240px;font-size:150px;color:#fff}
+  #s01 .l4{top:1470px;font-size:96px;color:var(--gold2)}
+
+  /* s02 name */
+  #s02{background:radial-gradient(circle at 50% 30%,#1b2a44,#070a12 75%)}
+  #s02 .card{left:250px;top:200px;width:580px;height:860px;border:6px solid var(--gold)}
+  #s02 .card img{object-position:50% 18%}
+  #s02 .nm{top:1110px;font-size:136px;color:var(--gold2)}
+  #s02 .gen{left:140px;top:1340px;width:800px;height:150px}
+  #s02 .t2{top:1500px;font-size:66px;font-weight:600}
+  #s02 .t3{top:1590px;font-size:56px;font-weight:500;color:#cfd6df}
+
+  /* s03 abroad */
+  #s03{background:linear-gradient(180deg,#0b1424,#13233d)}
+  #s03 .t1{top:220px;font-size:72px;font-weight:500;color:#cfd6df}
+  #s03 .t2{top:320px;font-size:86px}
+  #s03 .map{left:0;top:560px;width:1080px;height:820px}
+  #s03 .t3{top:1420px;font-size:58px;font-weight:600}
+  #s03 .t4{top:1510px;font-size:84px;color:var(--gold2)}
+
+  /* s04 education */
+  #s04{background:var(--cream);color:var(--ink)}
+  #s04 .t1{top:210px;font-size:104px}
+  #s04 .dip{position:absolute;left:80px;width:920px;height:440px;background:#fff;border-radius:30px;box-shadow:0 26px 60px rgba(60,40,10,.18);padding:50px 60px;border-left:22px solid var(--gold)}
+  #s04 .dip small{display:block;font-size:46px;color:#8a7f6b;font-weight:500}
+  #s04 .dip b{display:block;font-size:84px;font-weight:800;line-height:1.15}
+  #s04 .dip em{display:block;font-style:normal;margin-top:16px;font-family:'Inter Tight';font-weight:900;font-size:76px;color:#1d3a6b;letter-spacing:1px}
+  #s04 .d1{top:420px} #s04 .d2{top:920px}
+  #s04 .cap{position:absolute;right:60px;top:40px;width:130px;height:110px}
+  #s04 .t2{top:1440px;font-size:76px;font-weight:600;color:#5a4a2c}
+
+  /* s05 L Catterton */
+  #s05{background:radial-gradient(circle at 50% 40%,#2a2113,#0b0905 75%)}
+  #s05 .t1{top:220px;font-size:72px;font-weight:500;color:#d8ccb4}
+  #s05 .t2{top:310px;font-size:130px;color:var(--gold2)}
+  #s05 .brand{top:560px;font-family:'Inter Tight';font-weight:900;font-size:130px;letter-spacing:6px;color:#fff}
+  #s05 .rule{left:240px;top:740px;width:600px;height:3px;background:var(--gold)}
+  #s05 .t3{top:800px;font-size:64px;font-weight:500;color:#d8ccb4}
+  #s05 .lv{top:900px;font-family:'Inter Tight';font-weight:900;font-size:170px;letter-spacing:14px;color:var(--gold)}
+  #s05 .t4{top:1160px;font-size:70px}
+  #s05 .sparks{position:absolute;inset:0}
+  #s05 .sp{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 14px var(--gold)}
+
+  /* s06 thailand roles */
+  #s06{background:linear-gradient(180deg,#0e1a2b,#0a1220)}
+  #s06 .t1{top:200px;font-size:104px}
+  #s06 .row{position:absolute;left:70px;width:940px;height:270px;border-radius:36px;background:#16243a;display:flex;align-items:center;gap:40px;padding:0 44px;border:2px solid rgba(217,178,106,.3)}
+  #s06 .row .ic{width:180px;height:180px;border-radius:30px;background:rgba(217,178,106,.15);display:flex;align-items:center;justify-content:center;flex:none}
+  #s06 .row b{display:block;font-size:72px;font-weight:800;line-height:1.1}
+  #s06 .row small{display:block;font-size:46px;color:var(--mute);font-weight:500}
+  #s06 .r1{top:420px} #s06 .r2{top:730px} #s06 .r3{top:1040px}
+  #s06 .ai{top:1390px}
+  #s06 .ai span{background:var(--gold);color:var(--ink);font-weight:800;font-size:66px}
+
+  /* s07 CG Capital */
+  #s07 img.cover{object-position:50% 30%;filter:brightness(.5) saturate(.8)}
+  #s07 .shade{background:linear-gradient(180deg,rgba(6,10,18,.85),rgba(6,10,18,.5) 40%,rgba(6,10,18,.92))}
+  #s07 .yr{top:220px}
+  #s07 .yr span{border:3px solid var(--gold);color:var(--gold2);font-size:70px}
+  #s07 .t1{top:380px;font-size:78px;font-weight:600}
+  #s07 .cg{top:480px;font-family:'Inter Tight';font-weight:900;font-size:150px;letter-spacing:4px}
+  #s07 .t2{top:760px;font-size:70px;font-weight:500;color:#cfd6df}
+  #s07 .amt{top:850px;font-size:190px;color:var(--gold2);line-height:1}
+  #s07 .t3{top:1060px;font-size:96px;font-weight:700}
+  #s07 .secs{left:60px;top:1300px;width:960px;display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+  #s07 .secs .chip{background:rgba(255,255,255,.12);border:2px solid rgba(217,178,106,.5);font-size:60px}
+
+  /* s08 adventure */
+  #s08{background:linear-gradient(180deg,#1d2b1f,#0c130d)}
+  #s08 .t1{top:200px;font-size:70px;font-weight:500;color:#cfd6c8}
+  #s08 .t2{top:290px;font-size:120px;color:#ffd27a}
+  #s08 .card{left:80px;top:520px;width:620px;height:780px;transform-origin:50% 100%}
+  #s08 .card img{object-position:50% 30%}
+  #s08 .pol{position:absolute;left:600px;top:760px;width:400px;height:480px;background:#fff;padding:22px 22px 80px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  #s08 .pol img{width:100%;height:100%;object-fit:cover}
+  #s08 .secs{left:60px;top:1390px;width:960px;display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+  #s08 .secs .chip{background:#ffd27a;color:#1d2b1f;font-weight:700}
+
+  /* s09 dharma */
+  #s09{background:radial-gradient(circle at 50% 45%,#2c2a3a,#0c0b12 75%)}
+  #s09 .ring{left:290px;top:520px;width:500px;height:500px;border-radius:50%;border:4px solid rgba(242,217,160,.5)}
+  #s09 .glow{left:190px;top:420px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(242,217,160,.35),transparent 65%)}
+  #s09 .lotus{left:390px;top:640px;width:300px;height:240px}
+  #s09 .t1{top:220px;font-size:58px;font-weight:500;color:#d6d2e4}
+  #s09 .t2{top:1130px;font-size:120px;color:var(--gold2)}
+  #s09 .t3{top:1300px;font-size:120px;color:#fff}
+  #s09 .t4{top:1480px;font-size:66px;font-weight:500;color:#d6d2e4}
+
+  /* s10 but then */
+  #s10{background:#000}
+  #s10 .t1{top:480px;font-size:120px;font-weight:600;color:#cfd6df}
+  #s10 .t2{top:700px;font-size:68px;font-weight:600}
+  #s10 .cal{left:290px;top:900px;width:500px;height:560px;border-radius:36px;background:#fff;color:var(--ink);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  #s10 .cal .hd{height:140px;background:#2a2a2a;color:#fff;font-size:62px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  #s10 .cal .d{font-family:'Inter Tight';font-weight:900;font-size:250px;text-align:center;line-height:1.25}
+  #s10 .cal .y{text-align:center;font-size:62px;font-weight:600;color:#666;margin-top:-10px}
+
+  /* s11 reported */
+  #s11 img.cover{object-position:50% 22%;filter:grayscale(1) brightness(.7)}
+  #s11 .shade{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 30%,rgba(0,0,0,.65) 55%,rgba(0,0,0,.96) 80%)}
+  #s11 .t1{top:1050px;font-size:70px;font-weight:500;color:#cfd6df}
+  #s11 .t2{top:1140px;font-size:104px}
+  #s11 .t3{top:1290px;font-size:84px;color:#fff}
+  #s11 .note{left:90px;top:1460px;width:900px;padding:26px 36px;border-radius:24px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);font-size:50px;font-weight:500;line-height:1.35;text-align:center;color:#e6e9ee}
+
+  /* s12 funeral rites */
+  #s12{background:linear-gradient(180deg,#121212,#050505)}
+  #s12 .temple{left:0;top:1230px;width:1080px;height:690px;opacity:.16}
+  #s12 .t1{top:220px;font-size:76px;font-weight:500;color:#cfcfcf}
+  #s12 .box{left:90px;top:400px;width:900px;height:800px;border-radius:36px;border:3px solid rgba(217,178,106,.6);background:rgba(255,255,255,.03)}
+  #s12 .rib{left:470px;top:350px;width:140px;height:110px}
+  #s12 .b1{top:520px;font-size:104px;color:var(--gold2)}
+  #s12 .b2{top:700px;font-size:60px;font-weight:500;color:#cfcfcf}
+  #s12 .b3{top:780px;font-size:150px;line-height:1.1}
+  #s12 .b4{top:1000px;font-size:60px;font-weight:500;color:#cfcfcf}
+  #s12 .b5{top:1070px;font-size:84px}
+  .flower{position:absolute;width:70px;height:70px}
+
+  /* s13 loss */
+  #s13 img.cover{object-position:50% 20%;filter:grayscale(1) brightness(.62)}
+  #s13 .shade{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 40%,rgba(0,0,0,.75) 62%,rgba(0,0,0,.97) 85%)}
+  #s13 .t1{top:1160px;font-size:80px;font-weight:500;color:#e2e2e2}
+  #s13 .t2{top:1270px;font-size:78px}
+  #s13 .t3{top:1400px;font-size:70px;font-weight:500;color:var(--gold2);line-height:1.3}
+
+  /* s14 memorial */
+  #s14{background:radial-gradient(circle at 50% 35%,#1c1c1c,#000 70%)}
+  #s14 .frame{left:270px;top:240px;width:540px;height:720px;border-radius:270px 270px 40px 40px;overflow:hidden;border:8px solid #d9d9d9;box-shadow:0 0 80px rgba(255,255,255,.12)}
+  #s14 .frame img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;filter:grayscale(1)}
+  #s14 .rib{left:690px;top:220px;width:170px;height:200px}
+  #s14 .nm{top:1010px;font-size:104px}
+  #s14 .t1{top:1180px;font-size:84px;font-weight:600;color:var(--gold2)}
+  #s14 .t2{top:1290px;font-size:66px;font-weight:500;color:#d8d8d8}
+  #s14 .ch{top:1440px;font-size:48px;font-weight:500;color:#9a9a9a}
+  #s14 .candle{left:470px;top:1520px;width:140px;height:260px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- s01 hook -->
+  <section class="scene" id="s01">
+    <img class="cover kb" src="assets/photos/q2.jpg">
+    <div class="shade"></div>
+    <div class="abs full k" data-in=".05" data-fx="pop"><span class="chip">ช็อกวงการธุรกิจไทย</span></div>
+    <div class="abs full l1 sh mask" data-in="1.9" data-fx="rise"><span>ทายาท<span class="gold">อาณาจักรเซ็นทรัล</span></span></div>
+    <div class="abs full l2 sh mask" data-in="3.5" data-fx="rise"><span>ผู้บริหารกองทุน<span class="gold">หมื่นล้าน</span></span></div>
+    <div class="abs full l3 h1 sh" data-in="5.3" data-fx="up">เสียชีวิตกะทันหัน</div>
+    <div class="abs full l4 h1 sh" data-in="6.9" data-fx="pop">เขาคือใคร?</div>
+  </section>
+
+  <!-- s02 name -->
+  <section class="scene" id="s02">
+    <div class="card" data-in="8.5" data-fx="up"><img class="kb" src="assets/photos/q1.jpg"></div>
+    <div class="abs full nm h1 sh" data-in="9.5" data-fx="up">ภูมิ จิราธิวัฒน์</div>
+    <svg class="abs gen" viewBox="0 0 800 150"><g id="gen02"></g></svg>
+    <div class="abs full t2 mask" data-in="10.8" data-fx="rise"><span>ทายาท<span class="gold">รุ่นที่ 4</span> ตระกูลจิราธิวัฒน์</span></div>
+    <div class="abs full t3 mask" data-in="13.8" data-fx="rise"><span>ตระกูลมหาเศรษฐีระดับแถวหน้าของไทย</span></div>
+  </section>
+
+  <!-- s03 abroad -->
+  <section class="scene" id="s03">
+    <div class="abs full t1 mask" data-in="17.28" data-fx="rise"><span>เกิดในครอบครัวที่มี</span></div>
+    <div class="abs full t2 h1 mask" data-in="18.0" data-fx="rise"><span>อาณาจักรธุรกิจขนาดใหญ่</span></div>
+    <svg class="abs map" viewBox="0 0 1080 820">
+      <defs><pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="17" cy="17" r="3.5" fill="rgba(255,255,255,.12)"/></pattern></defs>
+      <rect width="1080" height="820" fill="url(#dots)"/>
+      <path id="route03" d="M820 600 C 700 160, 380 120, 240 300" fill="none" stroke="#D9B26A" stroke-width="8" stroke-dasharray="22 18" stroke-linecap="round"/>
+      <g><circle cx="820" cy="600" r="24" fill="#D9B26A"/><text x="820" y="700" fill="#fff" font-size="52" font-weight="700" text-anchor="middle" font-family="Kanit">ไทย</text></g>
+      <g class="ptB"><circle cx="240" cy="300" r="56" fill="rgba(217,178,106,.2)"/><circle cx="240" cy="300" r="24" fill="#F2D9A0"/><text x="240" y="400" fill="#fff" font-size="52" font-weight="700" text-anchor="middle" font-family="Kanit">ต่างประเทศ</text></g>
+      <g id="plane03"><path d="M-60 0 L40 -10 L60 0 L40 10z M-10 -6 L-30 -50 L-10 -50 L20 -6z M-10 6 L-30 50 L-10 50 L20 6z M-50 -2 L-62 -22 L-50 -22 L-36 -2z M-50 2 L-62 22 L-50 22 L-36 2z" fill="#fff"/></g>
+    </svg>
+    <div class="abs full t3 mask" data-in="20.58" data-fx="rise"><span>แต่ก่อนเข้ามาบริหารธุรกิจของตระกูล</span></div>
+    <div class="abs full t4 h1 mask" data-in="23.16" data-fx="rise"><span>เลือกไปสั่งสมประสบการณ์</span></div>
+  </section>
+
+  <!-- s04 education -->
+  <section class="scene" id="s04">
+    <div class="abs full t1 h1 mask" data-in="25.84" data-fx="rise"><span>เส้นทางการศึกษา</span></div>
+    <div class="dip d1" data-in="26.1" data-fx="left">
+      <svg class="cap" viewBox="0 0 26 22"><path d="M13 1L1 7l12 6 12-6z" fill="#1d3a6b"/><path d="M6 10v5c0 2 3.5 4 7 4s7-2 7-4v-5l-7 3.5z" fill="#1d3a6b"/></svg>
+      <small>ปริญญาตรี</small><b>รัฐศาสตร์</b><em>TUFTS UNIVERSITY</em></div>
+    <div class="dip d2" data-in="29.56" data-fx="right">
+      <svg class="cap" viewBox="0 0 26 22"><path d="M13 1L1 7l12 6 12-6z" fill="#1d3a6b"/><path d="M6 10v5c0 2 3.5 4 7 4s7-2 7-4v-5l-7 3.5z" fill="#1d3a6b"/></svg>
+      <small>ปริญญาโท</small><b>บริหารธุรกิจ</b><em>UCLA</em></div>
+    <div class="abs full t2 mask" data-in="33.2" data-fx="rise"><span>สหรัฐอเมริกา</span></div>
+  </section>
+
+  <!-- s05 L Catterton -->
+  <section class="scene" id="s05">
+    <div class="sparks"></div>
+    <div class="abs full t1 mask" data-in="35.36" data-fx="rise"><span>ก่อนก้าวขึ้นเป็น</span></div>
+    <div class="abs full t2 h1" data-in="36.0" data-fx="pop">รองประธาน</div>
+    <div class="abs full brand" data-in="37.0" data-fx="up">L CATTERTON</div>
+    <div class="abs rule" data-in="37.6" data-fx="grow"></div>
+    <div class="abs full t3 mask" data-in="38.2" data-fx="rise"><span>บริษัทลงทุนที่ได้รับการสนับสนุนจาก</span></div>
+    <div class="abs full lv" data-in="40.78" data-fx="stamp">LVMH</div>
+    <div class="abs full t4 h1 mask" data-in="42.16" data-fx="rise"><span>อาณาจักรแบรนด์หรูระดับโลก</span></div>
+  </section>
+
+  <!-- s06 Thailand roles -->
+  <section class="scene" id="s06">
+    <div class="abs full t1 h1 mask" data-in="45.0" data-fx="rise"><span>กลับมาประเทศไทย</span></div>
+    <div class="row r1" data-in="46.5" data-fx="left">
+      <div class="ic"><svg width="120" height="120" viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14z" fill="none" stroke="#D9B26A" stroke-width="1.6"/><path d="M7 10h2M11 10h2M15 10h2M7 14h2M11 14h2M15 14h2M10 21v-3h4v3" stroke="#F2D9A0" stroke-width="1.6"/></svg></div>
+      <div><b>ธุรกิจโรงแรม</b><small>เซ็นทรัลพัฒนา</small></div></div>
+    <div class="row r2" data-in="50.5" data-fx="left">
+      <div class="ic"><svg width="120" height="120" viewBox="0 0 24 24"><path d="M4 18V9h16v9M2 18h20M7 9V6h10v3" fill="none" stroke="#D9B26A" stroke-width="1.6"/><circle cx="12" cy="13.5" r="2" fill="#F2D9A0"/></svg></div>
+      <div><b>ผลักดันแบรนด์</b><small>GO! Hotel</small></div></div>
+    <div class="row r3" data-in="52.22" data-fx="left">
+      <div class="ic"><svg width="120" height="120" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="5" rx="1" fill="none" stroke="#D9B26A" stroke-width="1.6"/><rect x="5" y="10" width="14" height="5" rx="1" fill="none" stroke="#D9B26A" stroke-width="1.6"/><rect x="5" y="17" width="14" height="4" rx="1" fill="none" stroke="#D9B26A" stroke-width="1.6"/><circle class="led" cx="8" cy="5.5" r="1" fill="#7CFFB2"/><circle class="led" cx="8" cy="12.5" r="1" fill="#7CFFB2"/><circle class="led" cx="8" cy="19" r="1" fill="#7CFFB2"/></svg></div>
+      <div><b>ลงทุนดาต้าเซ็นเตอร์</b><small>Data Center</small></div></div>
+    <div class="abs full ai" data-in="55.18" data-fx="pop"><span class="chip">รองรับการเติบโตของยุค AI</span></div>
+  </section>
+
+  <!-- s07 CG Capital -->
+  <section class="scene" id="s07">
+    <img class="cover kb" src="assets/photos/q3.jpg">
+    <div class="shade"></div>
+    <div class="abs full yr" data-in="58.04" data-fx="pop"><span class="chip">ปี 2567</span></div>
+    <div class="abs full t1 mask" data-in="59.92" data-fx="rise"><span>ร่วมก่อตั้ง</span></div>
+    <div class="abs full cg" data-in="61.0" data-fx="up">CG CAPITAL</div>
+    <div class="abs full t2 mask" data-in="62.38" data-fx="rise"><span>เปิดตัวกองทุนมูลค่าถึง</span></div>
+    <div class="abs full amt num" data-in="63.6" data-fx="up" id="c07">0</div>
+    <div class="abs full t3" data-in="64.3" data-fx="up">ล้านบาท</div>
+    <div class="abs secs">
+      <div data-in="66.5" data-fx="pop"><span class="chip">โรงแรม</span></div>
+      <div data-in="67.4" data-fx="pop"><span class="chip">การท่องเที่ยว</span></div>
+      <div data-in="68.4" data-fx="pop"><span class="chip">อสังหาริมทรัพย์</span></div>
+    </div>
+  </section>
+
+  <!-- s08 adventure -->
+  <section class="scene" id="s08">
+    <div class="abs full t1 mask" data-in="70.3" data-fx="rise"><span>นอกเหนือจากชีวิตนักธุรกิจ</span></div>
+    <div class="abs full t2 h1" data-in="73.0" data-fx="pop">หลงใหลการผจญภัย</div>
+    <div class="card" data-in="71.0" data-fx="up" data-rot="-3"><img class="kb" src="assets/photos/q5.jpg"></div>
+    <div class="pol" data-in="77.9" data-fx="drop" data-rot="6"><img src="assets/photos/q6.jpg"></div>
+    <div class="abs secs">
+      <div data-in="75.4" data-fx="pop"><span class="chip">รถคลาสสิก</span></div>
+      <div data-in="76.6" data-fx="pop"><span class="chip">มอเตอร์ไซค์</span></div>
+      <div data-in="77.9" data-fx="pop"><span class="chip">การเดินทาง</span></div>
+    </div>
+  </section>
+
+  <!-- s09 dharma -->
+  <section class="scene" id="s09">
+    <div class="abs glow"></div><div class="abs ring"></div>
+    <svg class="abs lotus" viewBox="0 0 120 90">
+      <g fill="none" stroke="#F2D9A0" stroke-width="3" stroke-linejoin="round">
+        <path d="M60 10c12 14 14 34 0 56-14-22-12-42 0-56z"/>
+        <path d="M60 66c-6-20-20-34-38-38 0 22 14 38 38 38z"/><path d="M60 66c6-20 20-34 38-38 0 22-14 38-38 38z"/>
+        <path d="M60 70c-14-8-32-10-50-4 12 12 32 14 50 4zM60 70c14-8 32-10 50-4-12 12-32 14-50 4z"/>
+      </g>
+    </svg>
+    <div class="abs full t1 mask" data-in="80.62" data-fx="rise"><span>อีกด้านหนึ่ง เขายังให้ความสำคัญกับ</span></div>
+    <div class="abs full t2 h1" data-in="82.8" data-fx="up">การปฏิบัติธรรม</div>
+    <div class="abs full t3 h1" data-in="84.0" data-fx="up">และการฝึกสติ</div>
+    <div class="abs full t4 mask" data-in="85.06" data-fx="rise"><span>ควบคู่ไปกับการบริหารธุรกิจ</span></div>
+  </section>
+
+  <!-- s10 but then -->
+  <section class="scene" id="s10">
+    <div class="abs full t1" data-in="88.12" data-fx="fade">แต่แล้ว...</div>
+    <div class="abs full t2 mask" data-in="89.28" data-fx="rise"><span>ข่าวเศร้าที่ไม่มีใครคาดคิดก็เกิดขึ้น</span></div>
+    <div class="abs cal" data-in="92.6" data-fx="up"><div class="hd">พฤศจิกายน</div><div class="d">29</div><div class="y">2569</div></div>
+  </section>
+
+  <!-- s11 reported -->
+  <section class="scene" id="s11">
+    <img class="cover kb" src="assets/photos/q4.jpg">
+    <div class="shade"></div>
+    <div class="abs full t1 mask" data-in="96.0" data-fx="rise"><span>มีรายงานว่า</span></div>
+    <div class="abs full t2 h1 sh" data-in="97.3" data-fx="fade">ภูมิ จิราธิวัฒน์</div>
+    <div class="abs full t3 h1 sh mask" data-in="98.78" data-fx="rise"><span>เสียชีวิตลงอย่างกะทันหัน</span></div>
+    <div class="abs note" data-in="101.0" data-fx="up">ครอบครัวยังไม่ได้เปิดเผยรายละเอียด<br>เกี่ยวกับสาเหตุการเสียชีวิตอย่างเป็นทางการ</div>
+  </section>
+
+  <!-- s12 rites -->
+  <section class="scene" id="s12">
+    <div class="flowers"></div>
+    <svg class="abs temple" viewBox="0 0 1080 660" preserveAspectRatio="xMidYMax slice">
+      <g fill="#fff"><path d="M540 20l18 70h-36z"/><path d="M380 300L540 80l160 220z"/><path d="M300 400L540 200l240 200z"/>
+        <rect x="330" y="400" width="420" height="260"/><rect x="0" y="560" width="1080" height="100"/><path d="M60 560L170 420l110 140zM800 560l110-140 110 140z"/></g>
+    </svg>
+    <div class="abs full t1 mask" data-in="106.44" data-fx="rise"><span>ครอบครัวกำหนดจัด</span></div>
+    <div class="abs box" data-in="106.8" data-fx="fade"></div>
+    <svg class="abs rib" viewBox="0 0 70 56" data-in="106.9" data-fx="pop"><path d="M35 20 8 4 2 30l26-4zM35 20 62 4l6 26-26-4z" fill="#111" stroke="#555" stroke-width="1.5"/><path d="M30 24 18 54l10-4 6 6 1-30zM40 24l12 30-10-4-6 6-1-30z" fill="#111" stroke="#555" stroke-width="1.5"/><circle cx="35" cy="22" r="7" fill="#222" stroke="#666" stroke-width="1.5"/></svg>
+    <div class="abs full b1 h1" data-in="107.4" data-fx="up">พิธีบำเพ็ญกุศล</div>
+    <div class="abs full b2" data-in="108.66" data-fx="fade">ระหว่างวันที่</div>
+    <div class="abs full b3 h1" data-in="109.3" data-fx="up">1 – 3 ธันวาคม</div>
+    <div class="abs full b4" data-in="110.9" data-fx="fade">ณ</div>
+    <div class="abs full b5 h1 gold" data-in="111.1" data-fx="up">วัดเทพศิรินทราวาส</div>
+  </section>
+
+  <!-- s13 loss -->
+  <section class="scene" id="s13">
+    <img class="cover kb" src="assets/photos/q1.jpg">
+    <div class="shade"></div>
+    <div class="abs full t1 mask" data-in="113.8" data-fx="rise"><span>การจากไปของเขา</span></div>
+    <div class="abs full t2 h1 sh mask" data-in="115.32" data-fx="rise"><span>คือการสูญเสียนักธุรกิจรุ่นใหม่</span></div>
+    <div class="abs full t3 mask" data-in="117.58" data-fx="rise"><span>ที่กำลังขับเคลื่อนอาณาจักรเซ็นทรัล<br>เข้าสู่อนาคต</span></div>
+  </section>
+
+  <!-- s14 memorial -->
+  <section class="scene" id="s14">
+    <div class="abs frame" data-in="122.0" data-fx="fade"><img class="kb" src="assets/photos/q2.jpg"></div>
+    <svg class="abs rib" viewBox="0 0 70 80" data-in="122.6" data-fx="fade"><path d="M35 30 10 6 4 34l26-2zM35 30 60 6l6 28-26-2z" fill="#0a0a0a" stroke="#4a4a4a" stroke-width="1.5"/><path d="M30 34 14 78l12-6 8 8 2-46zM40 34l16 44-12-6-8 8-2-46z" fill="#0a0a0a" stroke="#4a4a4a" stroke-width="1.5"/><circle cx="35" cy="32" r="8" fill="#151515" stroke="#555" stroke-width="1.5"/></svg>
+    <div class="abs full nm h1" data-in="122.4" data-fx="fade">ภูมิ จิราธิวัฒน์</div>
+    <div class="abs full t1 mask" data-in="123.1" data-fx="rise"><span>ขอร่วมแสดงความเสียใจ</span></div>
+    <div class="abs full t2 mask" data-in="124.4" data-fx="rise"><span>ต่อครอบครัวจิราธิวัฒน์</span></div>
+    <div class="abs full ch" data-in="125.4" data-fx="fade">ช่องคนนี้ใคร</div>
+    <svg class="abs candle" viewBox="0 0 70 130" data-in="122.2" data-fx="fade">
+      <defs><radialGradient id="fl" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#fff7d6"/><stop offset=".5" stop-color="#ffcf5a"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="rgba(255,200,90,.45)"/><stop offset="1" stop-color="rgba(255,200,90,0)"/></radialGradient></defs>
+      <circle id="halo14" cx="35" cy="30" r="34" fill="url(#halo)"/>
+      <path id="flame14" d="M35 6c8 12 12 18 12 26a12 12 0 0 1-24 0c0-8 4-14 12-26z" fill="url(#fl)"/>
+      <rect x="34" y="40" width="2" height="8" fill="#333"/>
+      <rect x="18" y="48" width="34" height="78" rx="4" fill="#f1ece0"/><rect x="18" y="48" width="10" height="78" fill="rgba(0,0,0,.08)"/>
+    </svg>
+  </section>
+
+  <div id="vig"></div>
+  <canvas id="grain" width="540" height="960"></canvas>
+  <div id="fade"></div>
+  <div id="progress"></div>
+  <audio id="vo" src="voiceover.wav" preload="auto"></audio>
+</div>
+<div id="hint" style="position:fixed;bottom:6px;left:0;right:0;text-align:center;font:14px sans-serif;color:#888">คลิกที่วิดีโอเพื่อเล่นพร้อมเสียง</div>
+
+<script>
+(() => {
+// scene windows: each starts just before the voiceover phrase it illustrates
+const SC = { s01:[0,8.45], s02:[8.45,17.05], s03:[17.05,25.6], s04:[25.6,35.15], s05:[35.15,44.75], s06:[44.75,57.8],
+  s07:[57.8,70.05], s08:[70.05,80.4], s09:[80.4,87.8], s10:[87.8,95.75], s11:[95.75,106.2], s12:[106.2,113.55],
+  s13:[113.55,121.95], s14:[121.95,128.5] };
+const DURATION = 128.5;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), inOut: t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2,
+  expo: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  back: t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+const P = (t, s, d, e = E.out) => e(clamp((t - s) / d));
+const css = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// entrance animations from data-in / data-fx (calmer timings than a product ad)
+function animate(el, t) {
+  const s = +el.dataset.in, fx = el.dataset.fx, rot = el.dataset.rot ? ` rotate(${el.dataset.rot}deg)` : '';
+  if (fx === 'rise') { el.firstElementChild.style.transform = `translateY(${(1 - P(t, s, .7, E.expo)) * 120}%)`; return; }
+  if (fx === 'pop') { const k = P(t, s, .55, E.back); css(el, { transform: `scale(${lerp(.6, 1, k)})${rot}`, opacity: clamp((t - s) / .2) }); return; }
+  if (fx === 'stamp') { const k = P(t, s, .5, E.out); css(el, { transform: `scale(${lerp(1.6, 1, k)})${rot}`, opacity: clamp((t - s) / .2), filter: `blur(${(1 - k) * 12}px)` }); return; }
+  if (fx === 'fade') { css(el, { opacity: P(t, s, .9, E.inOut), transform: rot.trim() }); return; }
+  if (fx === 'grow') { css(el, { transform: `scaleX(${P(t, s, .8, E.inOut)})` }); return; }
+  if (fx === 'drop') { const k = P(t, s, .7, E.back); css(el, { transform: `translateY(${(1 - k) * -500}px)${rot}`, opacity: clamp((t - s) / .2) }); return; }
+  const k = P(t, s, .8, E.expo);
+  const [dx, dy] = fx === 'left' ? [-1100, 0] : fx === 'right' ? [1100, 0] : fx === 'up' ? [0, 90] : [0, 0];
+  css(el, { transform: `translate(${(1 - k) * dx}px,${(1 - k) * dy}px)${rot}`, opacity: clamp((t - s) / .35) });
+}
+
+// decor
+const gen = $('#gen02');
+for (let i = 0; i < 4; i++) gen.insertAdjacentHTML('beforeend',
+  `${i ? `<line x1="${100 + (i - 1) * 200 + 40}" y1="60" x2="${100 + i * 200 - 40}" y2="60" stroke="rgba(217,178,106,.5)" stroke-width="4"/>` : ''}
+   <g class="g" data-i="${i}"><circle cx="${100 + i * 200}" cy="60" r="${i === 3 ? 46 : 34}" fill="${i === 3 ? '#D9B26A' : 'none'}" stroke="#D9B26A" stroke-width="4"/>
+   <text x="${100 + i * 200}" y="${i === 3 ? 76 : 72}" text-anchor="middle" font-family="Inter Tight" font-weight="900" font-size="${i === 3 ? 46 : 34}" fill="${i === 3 ? '#0a0c11' : '#D9B26A'}">${i + 1}</text>
+   <text x="${100 + i * 200}" y="140" text-anchor="middle" font-family="Kanit" font-size="28" fill="#9aa3b2">รุ่นที่ ${i + 1}</text></g>`);
+const SPK = $('#s05 .sparks'); for (let i = 0; i < 30; i++) SPK.insertAdjacentHTML('beforeend', '<i class="sp"></i>');
+const FL = $('#s12 .flowers'); for (let i = 0; i < 12; i++) FL.insertAdjacentHTML('beforeend',
+  `<svg class="flower" viewBox="-20 -20 40 40">${[0,72,144,216,288].map(a => `<ellipse rx="6" ry="11" cy="-9" transform="rotate(${a})" fill="#f4f1ea"/>`).join('')}<circle r="4" fill="#e9d9a8"/></svg>`);
+
+const grain = $('#grain'), g = grain.getContext('2d'), tiles = [];
+for (let k = 0; k < 6; k++) { const id = g.createImageData(540, 960); let s = 23 + k * 911;
+  for (let i = 0; i < id.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s / 2147483647 * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+  tiles.push(id); }
+function pathPt(p, k) { const L = p.getTotalLength(), a = p.getPointAtLength(L * k), b = p.getPointAtLength(Math.min(L, L * k + 2));
+  return [a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI]; }
+
+function render(t) {
+  t = clamp(t, 0, DURATION - 1e-6);
+  let cur = null;
+  for (const id in SC) { const on = t >= SC[id][0] && t < SC[id][1]; $('#' + id).style.visibility = on ? 'visible' : 'hidden'; if (on) cur = id; }
+  const sc = $('#' + cur), [t0, t1] = SC[cur];
+  $$('[data-in]', sc).forEach(el => animate(el, t));
+  $$('img.kb', sc).forEach(im => im.style.transform = `scale(${lerp(1.12, 1.0, P(t, t0, t1 - t0, E.inOut))})`);
+
+  if (cur === 's02') $$('#gen02 .g').forEach(el => { const i = +el.dataset.i, s = 10.8 + i * .35;
+    css(el, { opacity: clamp((t - s) / .3), transformBox: 'fill-box', transformOrigin: 'center', transform: `scale(${lerp(.5, 1, P(t, s, .5, E.back))})` }); });
+  if (cur === 's03') {
+    const r = $('#route03'), k = P(t, 23.2, 2.0, E.inOut);
+    r.style.strokeDashoffset = -t * 60; r.style.opacity = clamp((t - 23.1) / .3);
+    const [x, y, a] = pathPt(r, k); const pl = $('#plane03'); pl.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`); pl.style.opacity = clamp((t - 23.1) / .3);
+    $('.ptB', sc).style.opacity = clamp((t - 24.6) / .4);
+  }
+  if (cur === 's05') $$('.sp', sc).forEach((p, i) => { const ph = rnd(i, 2) * 10;
+    css(p, { left: rnd(i) * 1060 + 'px', top: 1900 - ((t * (30 + rnd(i, 3) * 50) + rnd(i, 4) * 1900) % 1900) + 'px', opacity: (.3 + .7 * Math.abs(Math.sin(t * 1.5 + ph))) * P(t, 35.2, 1) }); });
+  if (cur === 's06') $$('.led', sc).forEach((l, i) => l.style.opacity = Math.floor(t * 4 + i) % 3 ? 1 : .2);
+  if (cur === 's07') $('#c07').textContent = t < 63.9 ? '0' : Math.round(10000 * P(t, 63.9, 1.2)).toLocaleString('en-US');
+  if (cur === 's08') { const c = $('.card', sc); c.style.transform += ` rotate(${Math.sin(t * .8) * 1}deg)`; }
+  if (cur === 's09') { const b = 1 + .08 * Math.sin((t - 80.4) * 1.3);
+    css($('.ring', sc), { transform: `scale(${b})`, opacity: P(t, 80.5, 1) }); css($('.glow', sc), { transform: `scale(${b * 1.05})`, opacity: P(t, 80.5, 1.2) });
+    css($('.lotus', sc), { opacity: P(t, 81, 1), transform: `translateY(${Math.sin(t * 1.3) * 8}px)` }); }
+  if (cur === 's10') { const c = $('.cal', sc); if (c) c.style.transform += ` rotate(${-2 + Math.sin(t) * .5}deg)`; }
+  if (cur === 's12') $$('.flower', sc).forEach((f, i) => { const y = ((t * (40 + rnd(i, 5) * 30) + rnd(i, 6) * 2000) % 2000) - 100;
+    css(f, { left: rnd(i, 7) * 1000 + Math.sin(t + i) * 40 + 'px', top: y + 'px', transform: `rotate(${t * 30 + i * 40}deg) scale(${.6 + rnd(i, 8) * .6})`, opacity: .3 * P(t, 106.3, 1) }); });
+  if (cur === 's14') { const f = 1 + .06 * Math.sin(t * 11) + .04 * Math.sin(t * 17);
+    $('#flame14').setAttribute('transform', `translate(35 44) scale(${1 / f} ${f}) translate(-35 -44)`); $('#halo14').setAttribute('r', 30 + 6 * Math.sin(t * 7)); }
+
+  // soft dip-to-black on every cut
+  let fd = 0; for (const id in SC) { const c = SC[id][0]; if (!c) continue; const k = Math.abs(t - c); if (k < .25) fd = Math.max(fd, 1 - k / .25); }
+  fd = Math.max(fd, P(t, DURATION - 1.4, 1.4, E.inOut), 1 - P(t, 0, .4));
+  $('#fade').style.opacity = fd * .9;
+  $('#progress').style.width = (t / DURATION * 100) + '%';
+  g.putImageData(tiles[Math.floor(t * 24) % tiles.length], 0, 0);
+}
+
+async function ready() {
+  await document.fonts.ready;
+  await Promise.all(['400','500','600','700','800','900'].map(w => document.fonts.load(`${w} 40px Kanit`, 'กขค'))
+    .concat([document.fonts.load('900 40px "Inter Tight"', 'A0')]));
+  await Promise.all($$('img[src]').map(i => i.decode().catch(() => {})));
+}
+async function renderAt(t) { render(t); return true; }
+window.DURATION = DURATION; window.ready = ready; window.renderAt = renderAt; window.TIMELINE = SC;
+
+const params = new URLSearchParams(location.search);
+const fit = () => { if (params.has('render')) return; const s = Math.min(innerWidth / 1080, (innerHeight - 30) / 1920); $('#stage').style.transform = `scale(${s})`; };
+addEventListener('resize', fit); fit();
+if (params.has('render')) { $('#hint').remove(); document.body.style.display = 'block'; }
+else if (params.has('t')) ready().then(() => renderAt(+params.get('t')));
+else ready().then(() => {
+  const vo = $('#vo'); let t0 = performance.now();
+  const restart = () => { t0 = performance.now(); vo.currentTime = 0; vo.play().catch(() => {}); };
+  $('#stage').addEventListener('click', restart);
+  const loop = now => { const t = (now - t0) / 1000; if (t > DURATION) restart(); render(t % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
