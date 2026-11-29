@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ปิดถนนจัดมาราธอน Cover</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000}
+  #c{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Kanit',sans-serif;color:#fff;background:#0b0b0d}
+  .abs{position:absolute}
+  .full{left:0;width:100%;text-align:center}
+  .bg{inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{inset:0;background:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(80,5,0,.35) 30%,rgba(0,0,0,.2) 48%,rgba(0,0,0,.7) 66%,rgba(0,0,0,.95) 90%)}
+  .tape{left:-60px;width:1200px;height:100px;background:repeating-linear-gradient(-45deg,#FFD23F 0 56px,#0b0b0d 56px 112px);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  .t1{top:300px;font-size:120px;font-weight:900;line-height:1;text-shadow:0 8px 30px rgba(0,0,0,.8)}
+  .t2{top:420px;font-family:'Inter Tight';font-size:300px;font-weight:900;line-height:1;color:#FFD23F;text-shadow:0 12px 0 #000}
+  .t2 small{font-family:'Kanit';font-size:130px;color:#fff}
+  .q{top:1180px}
+  .q span{display:inline-block;background:#E8322B;font-size:104px;font-weight:900;padding:8px 46px;border-radius:26px;transform:rotate(-2deg);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .t3{top:1380px;font-size:80px;font-weight:800;text-shadow:0 8px 30px rgba(0,0,0,.8)}
+  .t3 b{color:#FFD23F}
+  .t4{top:1500px;font-size:60px;font-weight:600;color:#ddd}
+</style>
+</head>
+<body>
+<div id="c">
+  <img class="abs bg" src="assets/photos/aerial.jpg">
+  <div class="abs shade"></div>
+  <div class="abs tape" style="top:150px;transform:rotate(-5deg)"></div>
+  <div class="abs full t1">ปิดถนน</div>
+  <div class="abs full t2">30 <small>สาย</small></div>
+  <div class="abs full q"><span>คนกรุงเทพฯ ได้อะไร?</span></div>
+  <div class="abs full t3">นักวิ่งกว่า <b>70,000</b> คน</div>
+  <div class="abs full t4">ดราม่ามาราธอนกลางเมือง</div>
+</div>
+</body>
+</html>

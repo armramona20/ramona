@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ปิดถนนจัดมาราธอน</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root{ --ink:#0b0b0d; --red:#E8322B; --red2:#ff5a3c; --yel:#FFD23F; --teal:#2EC4B6; --mute:#a7adb8 }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;height:100%;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Kanit',sans-serif;color:#fff}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ink);transform-origin:center;flex:none}
+  .scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+  .abs{position:absolute}
+  .full{left:0;width:100%;text-align:center}
+  .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{position:absolute;inset:0}
+  .mask{overflow:hidden;display:block;padding:0 20px}
+  .mask>span{display:inline-block}
+  .h1{font-weight:900;line-height:1.15}
+  .sh{text-shadow:0 8px 30px rgba(0,0,0,.65)}
+  .y{color:var(--yel)} .r{color:var(--red2)}
+  .chip{display:inline-flex;align-items:center;gap:16px;padding:10px 40px;border-radius:999px;font-weight:800;font-size:60px;white-space:nowrap}
+  .num{font-family:'Inter Tight',sans-serif;font-weight:900;font-variant-numeric:tabular-nums}
+  .card{position:absolute;overflow:hidden;border-radius:36px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .card img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+
+  #grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.06;mix-blend-mode:overlay}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%)}
+  #wipe{position:absolute;top:-10%;left:0;width:160%;height:120%;pointer-events:none;display:flex}
+  #wipe div{flex:1}
+  #progress{position:absolute;top:0;left:0;height:10px;background:var(--red)}
+
+  /* s01 hook */
+  #s01 img.cover{object-position:50% 50%}
+  #s01 .shade{background:linear-gradient(180deg,rgba(10,0,0,.85),rgba(120,10,0,.35) 35%,rgba(10,0,0,.55) 60%,rgba(0,0,0,.95))}
+  #s01 .tape{left:-60px;top:250px;width:1200px;height:110px;background:repeating-linear-gradient(-45deg,#FFD23F 0 60px,#0b0b0d 60px 120px);transform:rotate(-6deg);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #s01 .closed{top:420px;font-size:110px}
+  #s01 .n30{top:520px;font-size:280px;line-height:1;color:var(--yel)}
+  #s01 .n30 small{font-family:'Kanit';font-size:120px;font-weight:900;color:#fff}
+  #s01 .runners{top:900px;font-size:76px;font-weight:700}
+  #s01 .runners b{font-size:120px;color:var(--yel)}
+  #s01 .q{top:1220px}
+  #s01 .q span{background:var(--red);font-size:96px;font-weight:900;padding:6px 44px;border-radius:24px;display:inline-block}
+
+  /* s02 drama */
+  #s02 .shade{background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.3) 35%,rgba(0,0,0,.4) 60%,rgba(0,0,0,.92))}
+  #s02 .tag{top:220px}
+  #s02 .tag span{background:var(--red)}
+  #s02 .ev1{top:350px;font-family:'Inter Tight';font-weight:900;font-size:92px;white-space:nowrap;line-height:1}
+  #s02 .ev2{top:465px;font-family:'Inter Tight';font-weight:900;font-size:108px;line-height:1;color:var(--yel)}
+  #s02 .ev3{top:590px;font-family:'Inter Tight';font-weight:800;font-size:64px;letter-spacing:4px;color:#ddd}
+  #s02 .c92{top:1260px}
+  #s02 .c92 b{display:block;font-size:220px;line-height:1;color:var(--yel)}
+  #s02 .c92 small{display:block;font-size:72px;font-weight:700}
+
+  /* s03 split */
+  #s03 .top{left:0;top:0;width:1080px;height:960px;overflow:hidden}
+  #s03 .bot{left:0;top:960px;width:1080px;height:960px;background:#2a2d33;overflow:hidden}
+  #s03 .top .shade{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.75))}
+  #s03 .div{left:0;top:948px;width:1080px;height:24px;background:var(--yel)}
+  #s03 .lab{position:absolute;left:60px;font-size:50px;font-weight:800;padding:4px 26px;border-radius:14px}
+  #s03 .la{top:210px;background:var(--teal);color:var(--ink)}
+  #s03 .lb{top:1010px;background:var(--red)}
+  #s03 .ta{top:720px;font-size:70px}
+  #s03 .road{left:0;top:1380px;width:1080px;height:300px;background:#1b1d21;border-top:6px solid #444;border-bottom:6px solid #444}
+  #s03 .car{position:absolute;width:200px;height:100px}
+  #s03 .bar{left:0;top:1340px;width:1080px;height:40px;background:repeating-linear-gradient(-45deg,#E8322B 0 40px,#fff 40px 80px)}
+  #s03 .tb{top:1100px;font-size:72px}
+  #s03 .pills{left:40px;top:1720px;width:1000px;display:flex;justify-content:center;gap:18px}
+  #s03 .pills .chip{font-size:46px;padding:8px 28px;background:#fff;color:var(--ink)}
+  #s03 .clock{left:860px;top:1080px;width:160px;height:160px}
+
+  /* s04 why */
+  #s04{background:radial-gradient(circle at 50% 50%,#3a0d0a,#0b0b0d 75%)}
+  #s04 .map{left:90px;top:620px;width:900px;height:700px}
+  #s04 .t1{top:250px;font-size:100px}
+  #s04 .t2{top:1380px;font-size:104px}
+  .qm{position:absolute;font-weight:900;color:rgba(255,210,63,.16);font-size:220px}
+
+  /* s05 not just sport */
+  #s05 img.cover{object-position:50% 40%;filter:brightness(.45)}
+  #s05 .shade{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 40%,rgba(0,0,0,.9))}
+  #s05 .t1{top:240px;font-size:84px;font-weight:700}
+  #s05 .t2{top:350px;font-size:130px}
+  #s05 .t2 s{text-decoration-thickness:14px;text-decoration-color:var(--red)}
+  #s05 .k1{left:70px;top:1050px;width:940px;height:230px}
+  #s05 .k2{left:70px;top:1320px;width:940px;height:230px}
+  #s05 .kpi{position:absolute;border-radius:36px;background:rgba(255,255,255,.95);color:var(--ink);display:flex;align-items:center;gap:36px;padding:0 44px}
+  #s05 .kpi .ic{width:150px;height:150px;border-radius:30px;display:flex;align-items:center;justify-content:center;flex:none}
+  #s05 .kpi b{font-size:76px;font-weight:900;line-height:1.1}
+
+  /* s06 world cities */
+  #s06{background:#0e1320}
+  #s06 .t1{top:220px;font-size:90px}
+  #s06 .city{position:absolute;left:80px;width:920px;height:250px;border-radius:36px;background:#18213a;display:flex;align-items:center;gap:40px;padding:0 50px;border:3px solid rgba(255,255,255,.08)}
+  #s06 .city svg{flex:none}
+  #s06 .city b{font-size:96px;font-weight:900;line-height:1}
+  #s06 .city small{display:block;font-family:'Inter Tight';font-weight:800;font-size:44px;color:var(--mute);letter-spacing:3px}
+  #s06 .c1{top:420px} #s06 .c2{top:710px} #s06 .c3{top:1000px}
+  #s06 .t2{top:1330px}
+  #s06 .t2 span{background:var(--yel);color:var(--ink);font-size:70px}
+
+  /* s07 who gains */
+  #s07{background:#f4efe6;color:var(--ink)}
+  #s07 .t1{top:220px;font-size:96px}
+  #s07 .chart{left:90px;top:440px;width:900px;height:900px}
+  #s07 .col{position:absolute;bottom:0;width:240px;border-radius:24px 24px 0 0}
+  #s07 .lbl{position:absolute;top:920px;width:300px;text-align:center;font-size:56px;font-weight:800;line-height:1.1}
+  #s07 .base{position:absolute;left:0;top:892px;width:900px;height:8px;background:var(--ink)}
+  #s07 .qmark{position:absolute;left:660px;bottom:40px;width:240px;text-align:center;font-size:260px;font-weight:900;color:var(--red);line-height:1}
+  #s07 .t2{top:1530px;font-size:84px}
+
+  /* s08 organiser? */
+  #s08 img.cover{object-position:50% 40%;filter:brightness(.4) saturate(.7)}
+  #s08 .t1{top:330px;font-size:84px;font-weight:700}
+  #s08 .t2{top:450px;font-size:116px}
+  #s08 .x{left:180px;top:430px;width:720px;height:200px}
+  #s08 .t3{top:860px;font-size:84px;font-weight:700}
+  #s08 .t4{top:980px;font-size:120px;color:var(--yel)}
+  #s08 .t5{top:1150px;font-size:120px}
+
+  /* s09 poll */
+  #s09 img.cover{object-position:50% 50%;filter:brightness(.35)}
+  #s09 .t1{top:220px;font-size:84px;font-weight:700}
+  #s09 .t2{top:330px;font-size:104px}
+  #s09 .opt{position:absolute;left:80px;width:920px;height:250px;border-radius:40px;display:flex;align-items:center;gap:36px;padding:0 44px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  #s09 .opt .l{width:150px;height:150px;border-radius:50%;background:rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-family:'Inter Tight';font-weight:900;font-size:96px;flex:none}
+  #s09 .opt b{font-size:70px;font-weight:900;line-height:1.15}
+  #s09 .oa{top:640px;background:var(--teal);color:var(--ink)}
+  #s09 .ob{top:940px;background:var(--red)}
+  #s09 .cm{top:1300px}
+  #s09 .cm span{background:#fff;color:var(--ink);font-size:66px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- s01 hook -->
+  <section class="scene" id="s01">
+    <img class="cover kb" src="assets/photos/aerial.jpg">
+    <div class="shade"></div>
+    <div class="abs tape" data-in=".0" data-fx="left"></div>
+    <div class="abs full closed h1 sh" data-in=".05" data-fx="up">ปิดถนน</div>
+    <div class="abs full n30 num sh" data-in=".3" data-fx="stamp"><span id="c01a">30</span> <small>สาย</small></div>
+    <div class="abs full runners sh" data-in="1.3" data-fx="up">ให้นักวิ่งกว่า <b class="num" id="c01b">70,000</b> คน</div>
+    <div class="abs full q" data-in="3.0" data-fx="pop" data-rot="-2"><span>แต่คนกรุงเทพฯ ได้อะไร?</span></div>
+  </section>
+
+  <!-- s02 drama -->
+  <section class="scene" id="s02">
+    <img class="cover foot" data-dir="footB" data-from="0" data-max="173" data-rate=".95">
+    <div class="shade"></div>
+    <div class="abs full tag" data-in="5.24" data-fx="pop"><span class="chip">ประเด็นดราม่า</span></div>
+    <div class="abs full ev1 sh" data-in="6.88" data-fx="left">AMAZING THAILAND</div>
+    <div class="abs full ev2 sh" data-in="8.08" data-fx="right">MARATHON</div>
+    <div class="abs full ev3 sh" data-in="8.62" data-fx="up">BANGKOK 2026</div>
+    <div class="abs full c92 sh" data-in="10.22" data-fx="up"><b class="num" id="c02">0</b><small>ประเทศทั่วโลกเข้าร่วม</small></div>
+  </section>
+
+  <!-- s03 two sides -->
+  <section class="scene" id="s03">
+    <div class="abs top">
+      <img class="cover foot" data-dir="footA" data-from="3" data-max="218">
+      <div class="shade"></div>
+      <div class="lab la" data-in="13.52" data-fx="left">นักวิ่ง</div>
+      <div class="abs full ta h1 sh mask" data-in="14.1" data-fx="rise"><span>มีความสุขกับ<span class="y">การวิ่งกลางเมือง</span></span></div>
+    </div>
+    <div class="abs bot"></div>
+    <div class="lab lb" data-in="17.04" data-fx="left">คนอีกกลุ่ม</div>
+    <div class="abs full tb h1 mask" data-in="17.6" data-fx="rise"><span>ต้องเดินทาง<span class="r">อ้อม</span></span></div>
+    <svg class="abs clock" viewBox="0 0 40 40" data-in="19.2" data-fx="pop"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="18" fill="none" stroke="#E8322B" stroke-width="3"/><line id="hand03a" x1="20" y1="20" x2="20" y2="8" stroke="#0b0b0d" stroke-width="3" stroke-linecap="round"/><line id="hand03b" x1="20" y1="20" x2="28" y2="20" stroke="#0b0b0d" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div class="abs road"></div>
+    <div class="cars"></div>
+    <div class="abs bar"></div>
+    <div class="abs div"></div>
+    <div class="abs pills">
+      <div data-in="18.4" data-fx="pop"><span class="chip">อ้อมไกล</span></div>
+      <div data-in="19.2" data-fx="pop"><span class="chip">เสียเวลา</span></div>
+      <div data-in="20.2" data-fx="pop"><span class="chip" style="background:#FFD23F">เสียรายได้</span></div>
+    </div>
+  </section>
+
+  <!-- s04 why downtown -->
+  <section class="scene" id="s04">
+    <div class="qms"></div>
+    <div class="abs full t1 h1 sh mask" data-in="22.3" data-fx="rise"><span>ทำไมต้อง<span class="y">กลางเมือง?</span></span></div>
+    <svg class="abs map" viewBox="0 0 900 700">
+      <g stroke="rgba(255,255,255,.18)" stroke-width="10" fill="none" stroke-linecap="round">
+        <path d="M0 200H900M0 470H900M180 0V700M450 0V700M720 0V700M0 650L900 40"/></g>
+      <path id="route04" d="M80 600 L180 470 L450 470 L450 200 L720 200 L820 90" stroke="#E8322B" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <g id="pin04" transform="translate(450 330)"><path d="M0 -110a50 50 0 0 0-50 50c0 40 50 100 50 100s50-60 50-100a50 50 0 0 0-50-50z" fill="#FFD23F"/><circle cy="-62" r="18" fill="#0b0b0d"/></g>
+      <g id="alt04" opacity="0"><circle cx="800" cy="600" r="70" fill="none" stroke="#2EC4B6" stroke-width="8" stroke-dasharray="16 12"/><text x="800" y="620" text-anchor="middle" font-family="Kanit" font-weight="900" font-size="60" fill="#2EC4B6">?</text></g>
+    </svg>
+    <div class="abs full t2 h1 sh mask" data-in="23.74" data-fx="rise"><span>ทำไมไม่ไปจัด<span class="y">ที่อื่น?</span></span></div>
+  </section>
+
+  <!-- s05 not just sport -->
+  <section class="scene" id="s05">
+    <img class="cover kb" src="assets/photos/start.jpg">
+    <div class="shade"></div>
+    <div class="abs full t1 sh mask" data-in="26.06" data-fx="rise"><span>เพราะงานมาราธอน</span></div>
+    <div class="abs full t2 h1 sh" data-in="26.94" data-fx="pop">ไม่ใช่<span class="y">แค่กีฬา</span></div>
+    <div class="kpi k1" data-in="29.2" data-fx="left">
+      <div class="ic" style="background:#2EC4B6"><svg width="100" height="100" viewBox="0 0 24 24"><path d="M2 16l20-6-1.5-3L14 9 8 4H6l3 6-5 1.5L2 10H1l1 6z" fill="#0b0b0d"/></svg></div>
+      <b>ดึงดูด<br>นักท่องเที่ยว</b></div>
+    <div class="kpi k2" data-in="31.0" data-fx="left">
+      <div class="ic" style="background:#FFD23F"><svg width="100" height="100" viewBox="0 0 24 24"><path d="M3 20h18M5 17V12M10 17V8M15 17v-5M20 17V5" stroke="#0b0b0d" stroke-width="2.6" stroke-linecap="round"/><path d="M4 9l6-5 4 3 6-4" stroke="#E8322B" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+      <b>สร้างรายได้<br>ให้ประเทศ</b></div>
+  </section>
+
+  <!-- s06 world cities -->
+  <section class="scene" id="s06">
+    <div class="abs full t1 h1 mask" data-in="32.72" data-fx="rise"><span>เมืองใหญ่ทั่วโลก</span></div>
+    <div class="city c1" data-in="33.46" data-fx="left"><svg width="150" height="150" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#E8322B"/></svg><div><b>โตเกียว</b><small>TOKYO</small></div></div>
+    <div class="city c2" data-in="34.3" data-fx="left"><svg width="150" height="150" viewBox="0 0 24 24"><rect x="9" y="4" width="6" height="18" fill="#c9b37a"/><path d="M8 4l4-3 4 3z" fill="#c9b37a"/><circle cx="12" cy="9" r="2" fill="#18213a"/><rect x="3" y="14" width="5" height="8" fill="#8892a6"/><rect x="16" y="12" width="5" height="10" fill="#8892a6"/></svg><div><b>ลอนดอน</b><small>LONDON</small></div></div>
+    <div class="city c3" data-in="34.9" data-fx="left"><svg width="150" height="150" viewBox="0 0 24 24"><rect x="3" y="10" width="4" height="12" fill="#8892a6"/><rect x="9" y="3" width="5" height="19" fill="#bfc6d4"/><path d="M11.5 0v3" stroke="#bfc6d4" stroke-width="1"/><rect x="16" y="8" width="5" height="14" fill="#8892a6"/></svg><div><b>นิวยอร์ก</b><small>NEW YORK</small></div></div>
+    <div class="abs full t2" data-in="35.7" data-fx="pop" data-rot="-2"><span class="chip">ก็ปิดถนนจัดมาราธอนเช่นกัน</span></div>
+  </section>
+
+  <!-- s07 who gains -->
+  <section class="scene" id="s07">
+    <div class="abs full t1 h1 mask" data-in="37.16" data-fx="rise"><span>ใครได้ประโยชน์?</span></div>
+    <div class="abs chart">
+      <div class="col" id="col1" style="left:30px;background:#2EC4B6"></div>
+      <div class="col" id="col2" style="left:330px;background:#FFB703"></div>
+      <div class="col" id="col3" style="left:630px;background:#d9d4ca"></div>
+      <div class="qmark" data-in="42.5" data-fx="stamp">?</div>
+      <div class="base"></div>
+      <div class="lbl" style="left:-0px" data-in="37.9" data-fx="up">โรงแรม<br><span style="color:#16857a">รายได้เพิ่ม</span></div>
+      <div class="lbl" style="left:300px" data-in="39.28" data-fx="up">ร้านอาหาร<br><span style="color:#c27f00">ขายดีขึ้น</span></div>
+      <div class="lbl" style="left:600px" data-in="40.74" data-fx="up">ประชาชน<br><span style="color:#E8322B">ได้อะไร?</span></div>
+    </div>
+    <div class="abs full t2 h1 mask" data-in="41.0" data-fx="rise"><span>แล้วคนที่<span style="color:#E8322B">ได้รับผลกระทบ</span>ล่ะ?</span></div>
+  </section>
+
+  <!-- s08 organiser -->
+  <section class="scene" id="s08">
+    <img class="cover kb" src="assets/photos/finish.jpg">
+    <div class="abs full t1 sh mask" data-in="43.88" data-fx="rise"><span>หรือจริง ๆ แล้ว ปัญหา...</span></div>
+    <div class="abs full t2 h1 sh" data-in="44.68" data-fx="pop">ไม่ได้อยู่ที่นักวิ่ง</div>
+    <svg class="abs x" viewBox="0 0 720 200"><path id="x08" d="M20 170 L700 30" stroke="#E8322B" stroke-width="26" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+    <div class="abs full t3 sh mask" data-in="46.12" data-fx="rise"><span>แต่อยู่ที่</span></div>
+    <div class="abs full t4 h1 sh" data-in="46.88" data-fx="stamp">การบริหารจัดการ</div>
+    <div class="abs full t5 h1 sh" data-in="47.9" data-fx="up">ของผู้จัดงาน?</div>
+  </section>
+
+  <!-- s09 poll -->
+  <section class="scene" id="s09">
+    <img class="cover kb" src="assets/photos/aerial2.jpg">
+    <div class="abs full t1 sh mask" data-in="48.46" data-fx="rise"><span>แล้วคุณคิดว่า</span></div>
+    <div class="abs full t2 h1 sh mask" data-in="50.3" data-fx="rise"><span>ปิดถนนจัดงานวิ่ง...</span></div>
+    <div class="opt oa" data-in="52.18" data-fx="left"><div class="l">A</div><b>คนเมือง<br>ควรยอมรับ</b></div>
+    <div class="opt ob" data-in="54.46" data-fx="right"><div class="l">B</div><b>ผู้จัดควรหาเส้นทาง<br>ที่กระทบน้อยกว่านี้</b></div>
+    <div class="abs full cm" data-in="57.3" data-fx="up"><span class="chip">เลือก A หรือ B คอมเมนต์เลย</span></div>
+  </section>
+
+  <div id="vig"></div>
+  <canvas id="grain" width="540" height="960"></canvas>
+  <div id="wipe"><div style="background:#FFD23F"></div><div style="background:#E8322B"></div><div style="background:#0b0b0d"></div></div>
+  <div id="progress"></div>
+  <audio id="vo" src="voiceover.wav" preload="auto"></audio>
+</div>
+<div id="hint" style="position:fixed;bottom:6px;left:0;right:0;text-align:center;font:14px sans-serif;color:#888">คลิกที่วิดีโอเพื่อเล่นพร้อมเสียง</div>
+
+<script>
+(() => {
+const SC = { s01:[0,5.1], s02:[5.1,13.38], s03:[13.38,22.05], s04:[22.05,25.9], s05:[25.9,32.6], s06:[32.6,37.0],
+  s07:[37.0,43.72], s08:[43.72,48.36], s09:[48.36,59.5] };
+const DURATION = 59.5;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), inOut: t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2,
+  expo: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
+const P = (t, s, d, e = E.out) => e(clamp((t - s) / d));
+const css = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const rnd = (i, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function animate(el, t) {
+  const s = +el.dataset.in, fx = el.dataset.fx, rot = el.dataset.rot ? ` rotate(${el.dataset.rot}deg)` : '';
+  if (fx === 'rise') { el.firstElementChild.style.transform = `translateY(${(1 - P(t, s, .55, E.expo)) * 120}%)`; return; }
+  if (fx === 'pop') { const k = P(t, s, .45, E.back); css(el, { transform: `scale(${k})${rot}`, opacity: clamp((t - s) / .1) }); return; }
+  if (fx === 'stamp') { const k = P(t, s, .35, E.out); css(el, { transform: `scale(${lerp(2.4, 1, k)})${rot}`, opacity: clamp((t - s) / .08) }); return; }
+  const k = P(t, s, .55, E.expo);
+  const [dx, dy] = fx === 'left' ? [-1100, 0] : fx === 'right' ? [1100, 0] : fx === 'up' ? [0, 140] : [0, 0];
+  const base = el.classList.contains('tape') ? ' rotate(-6deg)' : '';
+  css(el, { transform: `translate(${(1 - k) * dx}px,${(1 - k) * dy}px)${rot}${base}`, opacity: clamp((t - s) / .2) });
+}
+
+// decor
+const CARS = $('#s03 .cars'), carCol = ['#E8322B', '#FFD23F', '#2EC4B6', '#ffffff', '#8892a6', '#ff8c42'];
+for (let i = 0; i < 10; i++) CARS.insertAdjacentHTML('beforeend', `<svg class="car" viewBox="0 0 100 50"><path d="M8 34l8-14h50l14 14h12v10H4V34z" fill="${carCol[i % 6]}"/><path d="M22 22h18v10H18zM44 22h18l10 10H44z" fill="#9fd3ec"/><circle cx="26" cy="44" r="7" fill="#111"/><circle cx="76" cy="44" r="7" fill="#111"/><circle class="brake" cx="6" cy="38" r="3" fill="#ff2a2a"/></svg>`);
+const Q = $('#s04 .qms'); for (let i = 0; i < 7; i++) Q.insertAdjacentHTML('beforeend', '<div class="qm">?</div>');
+
+const setFoot = (img, sec) => { const d = img.dataset; const n = clamp(Math.round(sec * 15) + 1, 1, +d.max);
+  const s = `assets/${d.dir}/${String(n).padStart(4, '0')}.jpg`; if (img.getAttribute('src') !== s) img.setAttribute('src', s); };
+
+const grain = $('#grain'), g = grain.getContext('2d'), tiles = [];
+for (let k = 0; k < 6; k++) { const id = g.createImageData(540, 960); let s = 5 + k * 613;
+  for (let i = 0; i < id.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s / 2147483647 * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+  tiles.push(id); }
+
+function render(t) {
+  t = clamp(t, 0, DURATION - 1e-6);
+  let cur = null;
+  for (const id in SC) { const on = t >= SC[id][0] && t < SC[id][1]; $('#' + id).style.visibility = on ? 'visible' : 'hidden'; if (on) cur = id; }
+  const sc = $('#' + cur), [t0, t1] = SC[cur];
+  $$('[data-in]', sc).forEach(el => animate(el, t));
+  $$('img.kb', sc).forEach(im => im.style.transform = `scale(${lerp(1.15, 1.0, P(t, t0, t1 - t0, E.inOut))})`);
+  $$('img.foot', sc).forEach(im => { setFoot(im, +im.dataset.from + (t - t0) * (+im.dataset.rate || 1)); im.style.transform = `scale(${lerp(1.1, 1, P(t, t0, t1 - t0))})`; });
+
+  if (cur === 's01') {
+    $('#c01a').textContent = Math.round(30 * P(t, .3, .7));
+    $('#c01b').textContent = fmt(70000 * P(t, 1.4, .9)) + (t > 2.3 ? '+' : '');
+    sc.style.filter = t < .12 ? `brightness(${t / .12})` : '';
+  }
+  if (cur === 's02') $('#c02').textContent = t < 11.0 ? '0' : fmt(92 * P(t, 11.0, .8));
+  if (cur === 's03') {
+    $$('.car', sc).forEach((c, i) => { const lane = i % 2, x = -60 + Math.floor(i / 2) * 230 + lane * 100 + Math.sin(t * 2 + i) * 4 + (t > 17.0 ? 0 : 0);
+      const inch = t > 17.0 ? Math.min(30, (t - 17) * 4) : 0;
+      css(c, { left: x + inch + 'px', top: 1410 + lane * 140 + 'px', opacity: clamp((t - 16.9 - i * .04) / .2) }); });
+    $$('.brake', sc).forEach((b, i) => b.style.opacity = Math.floor(t * 3 + i) % 2 ? 1 : .3);
+    $('#hand03a').setAttribute('transform', `rotate(${t * 360} 20 20)`); $('#hand03b').setAttribute('transform', `rotate(${t * 30} 20 20)`);
+    css($('.bot', sc), { opacity: P(t, 16.9, .3) }); css($('.bar', sc), { opacity: P(t, 16.9, .3) }); css($('.road', sc), { opacity: P(t, 16.9, .3) });
+  }
+  if (cur === 's04') {
+    $$('.qm', sc).forEach((q, i) => css(q, { left: rnd(i, 5) * 900 + 'px', top: 150 + rnd(i, 6) * 1600 + Math.sin(t * 1.3 + i) * 30 + 'px', transform: `rotate(${(rnd(i, 7) - .5) * 40}deg) scale(${.6 + rnd(i, 8)})` }));
+    $('#route04').style.strokeDashoffset = 1 - P(t, 22.2, 1.2, E.inOut);
+    $('#pin04').setAttribute('transform', `translate(450 ${330 - 30 * Math.abs(Math.sin(t * 4)) * P(t, 22.6, .3)}) scale(${P(t, 22.6, .4, E.back)})`);
+    $('#alt04').style.opacity = P(t, 24.4, .4);
+  }
+  if (cur === 's07') {
+    const H = [P(t, 37.9, .9, E.out) * 760, P(t, 39.28, .9, E.out) * 620, P(t, 40.74, .6, E.out) * 40];
+    ['col1', 'col2', 'col3'].forEach((id, i) => $('#' + id).style.height = H[i] + 'px');
+  }
+  if (cur === 's08') $('#x08').style.strokeDashoffset = 1 - P(t, 45.5, .35);
+  if (cur === 's09') {
+    const pa = $('.oa', sc), pb = $('.ob', sc);
+    if (t > 55.5) { const w = Math.sin(t * 3); pa.style.transform += ` scale(${1 + .02 * Math.max(0, w)})`; pb.style.transform += ` scale(${1 + .02 * Math.max(0, -w)})`; }
+  }
+
+  $('#progress').style.width = (t / DURATION * 100) + '%';
+  g.putImageData(tiles[Math.floor(t * 24) % tiles.length], 0, 0);
+  let wx = 200; for (const id in SC) { const c = SC[id][0]; if (!c) continue; const k = (t - (c - .2)) / .4; if (k >= 0 && k <= 1) wx = lerp(-170, 110, E.inOut(k)); }
+  const w = $('#wipe'); w.style.transform = `translateX(${wx}%) skewX(-12deg)`; w.style.visibility = wx > 150 ? 'hidden' : 'visible';
+}
+
+async function ready() {
+  await document.fonts.ready;
+  await Promise.all(['400','500','600','700','800','900'].map(w => document.fonts.load(`${w} 40px Kanit`, 'กขค'))
+    .concat(['800','900'].map(w => document.fonts.load(`${w} 40px "Inter Tight"`, 'A0'))));
+  await Promise.all($$('img[src]').map(i => i.decode().catch(() => {})));
+}
+async function renderAt(t) {
+  render(t);
+  await Promise.all($$('#stage img.foot').filter(i => i.getAttribute('src')).map(i => i.decode().catch(() => {})));
+  return true;
+}
+window.DURATION = DURATION; window.ready = ready; window.renderAt = renderAt; window.TIMELINE = SC;
+
+const params = new URLSearchParams(location.search);
+const fit = () => { if (params.has('render')) return; const s = Math.min(innerWidth / 1080, (innerHeight - 30) / 1920); $('#stage').style.transform = `scale(${s})`; };
+addEventListener('resize', fit); fit();
+if (params.has('render')) { $('#hint').remove(); document.body.style.display = 'block'; }
+else if (params.has('t')) ready().then(() => renderAt(+params.get('t')));
+else ready().then(() => {
+  const vo = $('#vo'); let t0 = performance.now();
+  const restart = () => { t0 = performance.now(); vo.currentTime = 0; vo.play().catch(() => {}); };
+  $('#stage').addEventListener('click', restart);
+  const loop = now => { const t = (now - t0) / 1000; if (t > DURATION) restart(); render(t % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
