@@ -1,0 +1,5 @@
+node_modules/
+*-raw.mp4
+mix.wav
+captions.ass
+*.log

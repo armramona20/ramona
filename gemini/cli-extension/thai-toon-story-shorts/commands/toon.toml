@@ -1,0 +1,6 @@
+description = "Make a Thai ink-cartoon storytelling Short (script → voice → 3D dioramas → mp4)"
+prompt = """
+Use the thai-toon-story-shorts workflow from GEMINI.md for this request, replying in Thai and stopping for the user's yes at each ★ step:
+
+{{args}}
+"""
