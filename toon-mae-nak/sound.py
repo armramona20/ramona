@@ -65,6 +65,13 @@ def sting(d, freqs, a=.05, r=.9):
 at(6.55, sting(2.4, [880, 932, 1244, 1318]), 0.16)
 t = tt(0.5); at(7.95, np.sin(2 * np.pi * 70 * t) * np.exp(-t / .12), 0.3)
 
+# 5b) bone cracks as each joint of the arm snaps out (under-house shot, then quieter in the POV shot)
+def crack():
+    d = 0.12; t = tt(d); n = band(rng.standard_normal(len(t)), 900, 7000) * np.exp(-t / .012)
+    return n / np.abs(n).max() * .8 + np.sin(2 * np.pi * 130 * t) * np.exp(-t / .035) * .6
+for c in [6.42, 6.58, 6.75, 6.99]: at(c, crack(), 0.28)
+for c in [33.55, 33.69, 33.88, 34.14]: at(c, crack(), 0.16)
+
 # 6) heartbeat building through "he didn't believe it... until that night"
 beats = []; tb = 31.2; per = 0.85
 while tb < 35.8:

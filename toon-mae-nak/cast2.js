@@ -188,3 +188,46 @@ function oldWoman(o = {}) {
   s += `<circle cx="72" cy="-52" r="6" fill="${C.gold}" stroke="${C.ink}" stroke-width="2"/>`;
   return s;
 }
+
+// ---------------- the ghost arm: bony, extra joints, unfolds segment by segment ----------------
+// joints: polyline from the gap/shoulder to the wrist. frac 0..1. Returns { svg, tip, ang }.
+function boneArm(joints, frac, o = {}) {
+  const n = joints.length - 1, segP = clamp(frac, 0, 1) * n, seed = o.seed ?? 3100;
+  const pts = [joints[0]];
+  for (let i = 0; i < n; i++) {
+    const p = clamp(segP - i, 0, 1); if (p <= 0) break;
+    const sp = p >= 1 ? 1 : clamp(spring(p * 1.1), 0, 1.1);     // each bone snaps out with a little overshoot
+    const a = joints[i], b = joints[i + 1];
+    pts.push([a[0] + (b[0] - a[0]) * sp, a[1] + (b[1] - a[1]) * sp]);
+    if (p < 1) break;
+  }
+  const lit = o.lit ?? '#e2bfae', shd = o.shade ?? '#86738a', W0 = o.w0 ?? 58, W1 = o.w1 ?? 38;
+  const wAt = i => lerp(W0, W1, i / Math.max(1, n));
+  let s = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const wa = wAt(i) / 2, wb = wAt(i + 1) / 2, wm = (wa + wb) / 2 * .78;   // bony: narrow in the middle
+    const P = (t, w) => [ax + dx * t + nx * w, ay + dy * t + ny * w];
+    const left = [P(0, -wa), P(.5, -wm), P(1, -wb)], right = [P(0, wa), P(.5, wm), P(1, wb)];
+    s += fillOnly(left.concat(right.slice().reverse()), lit);
+    s += fillOnly(left.concat([P(1, -wb * .1), P(.5, -wm * .05), P(0, -wa * .1)]), shd);       // shadow side (hard split)
+    s += ink(left, 3.6, seed + i * 7) + ink(right, 3, seed + i * 7 + 3);
+    // veins + skin ticks
+    s += ink([P(.15, wa * .3), P(.4, wm * .1), P(.7, wm * .35), P(.9, -wb * .1)], 1.6, seed + i * 7 + 5, { c: '#5d6596', op: .7 });
+    s += ticks(6, Math.min(ax, bx) - 10, Math.min(ay, by), Math.max(ax, bx) + 10, Math.max(ay, by), 6, 1.3, seed + i * 11, { c: C.inkR, op: .5, ang: Math.atan2(dy, dx) + 1.57 });
+  }
+  // knobbly joints with wrinkle ticks
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i], r = wAt(i) * .62, k = blob(x, y, r, r * .9, seed + 40 + i, .12, 10);
+    s += shape(k, lit, seed + 50 + i, 3.2) + clipped(k, fillOnly([[x - r * 2, y - r * 2], [x - r * .1, y - r * 2], [x - r * .2, y + r * 2], [x - r * 2, y + r * 2]], shd));
+    for (let w = 0; w < 3; w++) s += ink([[x - r * .5, y - 6 + w * 6], [x, y - 3 + w * 6], [x + r * .5, y - 6 + w * 6]], 1.6, seed + 60 + i * 3 + w);
+  }
+  const tip = pts[pts.length - 1], prev = pts[Math.max(0, pts.length - 2)];
+  const ang = pts.length > 1 ? Math.atan2(tip[1] - prev[1], tip[0] - prev[0]) : Math.PI / 2;
+  if (pts.length > 1 && segP > n - 0.35) {
+    // big bony hand with twitching fingers
+    s += hand(tip[0], tip[1], ang, o.hand ?? 1.35, lit, seed + 90, { curl: o.curl ?? 0, len: 1.9, nails: '#1a0c10' });
+  }
+  return { svg: s, tip, ang };
+}
