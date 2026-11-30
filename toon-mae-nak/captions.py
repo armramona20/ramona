@@ -54,6 +54,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 out = HEAD
 for a, b, c in events:
     big = r'\fs150\3c&H00100030&' if c == 'คือผี' else ''
+    if c == 'ลงไปเก็บ': big += r'\an2\pos(540,1770)'  # keep clear of the hand + lime
     # arrives dim for ~3 frames, then full, with a small pop
     out += f'Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{{{big}\\alpha&H90&\\fscx88\\fscy88\\t(0,100,\\alpha&H00&\\fscx100\\fscy100)}}{c}\n'
 open(sys.argv[2], 'w').write(out)
