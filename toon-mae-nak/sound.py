@@ -69,8 +69,9 @@ t = tt(0.5); at(7.95, np.sin(2 * np.pi * 70 * t) * np.exp(-t / .12), 0.3)
 def crack():
     d = 0.12; t = tt(d); n = band(rng.standard_normal(len(t)), 900, 7000) * np.exp(-t / .012)
     return n / np.abs(n).max() * .8 + np.sin(2 * np.pi * 130 * t) * np.exp(-t / .035) * .6
-for c in [6.42, 6.58, 6.75, 6.99]: at(c, crack(), 0.28)
-for c in [33.55, 33.69, 33.88, 34.14]: at(c, crack(), 0.16)
+# (snake arm: no bone cracks) slow creak/slither under the POV shot
+d = 2.6; t = tt(d); saw = 2 * ((t * (60 + 30 * t)) % 1) - 1
+at(33.3, band(saw, 70, 1300) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t)) * np.minimum(1, t / .4) * np.clip((d - t) / .4, 0, 1), 0.07)
 
 # 6) heartbeat building through "he didn't believe it... until that night"
 beats = []; tb = 31.2; per = 0.85

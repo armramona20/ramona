@@ -166,8 +166,16 @@ B.lime = async () => {
   };
   return S;
 };
-B.under = async () => {
-  const S = newS(C.cobDD, '#0e1233', 900, 3600), HU = 900;
+// ---- under the house: shared set + the slow snake arm ----
+const HU = 900, SNAKE = [[270, 0], [330, 280], [200, 590], [340, 900], [250, 1150], [300, 1290]];
+function snakeSpine(t) { return SNAKE.map(([x, y], i) => [x + Math.sin(t * 2.1 + i * 1.15) * 16 * (i / (SNAKE.length - 1)), y]); }  // slow slither
+function snakeArm(frac, curl, t, withLime, grab) {
+  const sp = snakeSpine(t), pp = partial(sp, frac), tip = pp[pp.length - 1];
+  let a = g('translate(270 0) scale(.78) translate(-270 0)', longArm(sp, frac, curl));
+  if (withLime) a = (grab ? '' : lime(317, 1050, 22, 0, 764)) + a + (grab ? g('translate(270 0) scale(.78) translate(-270 0)', lime(tip[0] + 30, tip[1] + 30, 26, 0, 764)) : '');
+  return { svg: a, tip: [270 + (tip[0] - 270) * .78, tip[1] * .78] };
+}
+async function underSet(S) {
   let ceil = `<rect width="2000" height="2000" fill="${C.woodND}"/>`;
   for (let i = 0; i < 16; i++) ceil += `<rect x="${i * 125}" y="0" width="125" height="2000" fill="${i % 2 ? C.woodN : '#30264a'}"/>` + ink([[i * 125, 0], [i * 125 + 2, 2000]], 4, 1100 + i) + ticks(14, i * 125 + 15, 0, i * 125 + 110, 2000, 40, 2, 1120 + i, { c: '#191330', ang: 1.57, spread: .06 });
   [300, 700, 1300, 1700].forEach((y, i) => ceil += shape([[0, y - 40], [2000, y - 40], [2000, y + 40], [0, y + 40]], '#241c3d', 1140 + i, 5));
@@ -183,22 +191,19 @@ B.under = async () => {
   shaft.position.set(0, HU / 2, 0); S.scene.add(shaft);
   await mistSheets(S, 7, 70, -1400, 1000, 1400);
   S.flies = particles(S, 40, [-1100, 120, -1500, 1100, 770, 1100], 26, '#ffd27a', 1400);
-  const J = [[270, 0], [298, 168], [236, 352], [304, 548], [244, 738], [284, 890]];
-  S.frac = lt => lt < 2.0 ? .2 * ease(lt / 2.0) : lerp(.2, 1, easeOut((lt - 2.0) / 1.45));
-  S.armAt = lt => { const grab = lt > 3.45, tw = .12 + .12 * Math.sin(lt * 9) * Math.sin(lt * 3.7); return boneArm(J, S.frac(lt), { curl: grab ? clamp(tw + (lt - 3.45) * 3.2, 0, .85) : Math.max(0, tw) }); };
-  S.arm = await cut(S, (lt) => {
-    const a = S.armAt(lt), grab = lt > 3.62;
-    const lm = grab ? lime(a.tip[0] + Math.cos(a.ang) * 70, a.tip[1] + Math.sin(a.ang) * 70, 24, 0, 764) : lime(292, 1052, 24, 0, 764);
-    return grab ? a.svg + lm : lm + a.svg;
-  }, '0 0 540 1080', { pos: [0, HU, 0], anchor: [270, 0], scale: HU / 1080, billboard: true, res: 1.9 });
-  // the hand's shadow on the mud, darkening as it comes down
   S.hshadow = await cut(S, `<ellipse cx="100" cy="60" rx="90" ry="40" fill="#05061a"/>`, '0 0 200 120', { blur: 10, flat: true, scale: 1.1, depthWrite: false, alphaTest: 0, renderOrder: 3 });
+  S.tickUnder = (t, tip) => { S.tickMist(t); S.flies.userData.tick(t); const k = HU / 1080; S.hshadow.position.set((tip[0] - 270) * k, 1.5, 20); S.hshadow.material.opacity = clamp((tip[1] - 600) / 300, 0, .7); };
+}
+B.under = async () => {
+  const S = newS(C.cobDD, '#0e1233', 900, 3600);
+  await underSet(S);
+  S.frac = lt => lt < 2.0 ? .2 * ease(lt / 2.0) : lerp(.2, 1, easeOut((lt - 2.0) / 1.45));
+  S.armAt = (lt, t) => { const grab = lt > 3.45; return snakeArm(S.frac(lt), grab ? clamp((lt - 3.45) * 4, 0, .9) : 0, t, true, grab && lt >= 3.7); };
+  S.arm = await cut(S, (lt, t) => S.armAt(lt, t).svg, '0 0 540 1080', { pos: [0, HU, 0], anchor: [270, 0], scale: HU / 1080, billboard: true, res: 1.8 });
   const cp = path([[260, 170, 1900], [170, 260, 1450], [40, 300, 1050], [-170, 230, 760], [-260, 120, 560]]);
   S.update = (lt, t) => {
-    S.tickMist(t); S.flies.userData.tick(t);
-    const a = S.armAt(lt), k = HU / 1080, tipY = HU - a.tip[1] * k;
-    S.hshadow.position.set((a.tip[0] - 270) * k, 1.5, 20); S.hshadow.material.opacity = clamp((a.tip[1] - 600) / 300, 0, .75);
-    const aimY = lt < 1.6 ? lerp(520, 820, ease(lt / 1.6)) : lerp(820, Math.max(60, tipY - 60), ease((lt - 1.6) / 2.2));
+    const a = S.armAt(lt, t), tipY = HU - a.tip[1] * HU / 1080; S.tickUnder(t, a.tip);
+    const aimY = lt < 1.6 ? lerp(520, 820, ease(lt / 1.6)) : lerp(820, Math.max(60, tipY - 40), ease((lt - 1.6) / 2.2));
     setCam(cp.getPoint(ease(lt / 4.45)), V(0, aimY, 0), lerp(50, 40, ease((lt - 3.2) / 1.25)), Math.sin(t * .9) * .012);
   };
   return S;
@@ -289,19 +294,20 @@ B.shrug = async () => {
   return S;
 };
 B.pov = async () => {
-  const S = newS('#0b0816', '#130d22', 700, 2600);
-  await room(S, { lampX: 520, lampY: 560, gap: [619, 900] });   // gap -> world x=-181, z=400..660
-  await cut(S, nakBack({ tilt: -3 }), '-260 -330 520 860', { pos: [220, 220, -200], anchor: [0, 0], scale: .78, billboard: true, res: 1.2 });
-  S.pestle = await cut(S, (lt, t) => { const p = Math.abs(Math.sin(t * 6)) * 18; return shape(blob(0, 60, 70, 40, 880, .05, 12), '#5a4a6a', 881, 4) + ink([[-20, -70 - p], [0, 50 - p]], 14, 882, { taper: false, c: C.woodD }); }, '-90 -120 180 230', { pos: [420, 0, -170], anchor: [0, 100], scale: .9, billboard: true });
-  // the arm crawling flat across the floor to the gap (top-down texture on the floor)
-  const SP = [[700, 80], [610, 260], [480, 420], [380, 600], [300, 760], [260, 880]];
-  S.arm = await cut(S, (lt) => boneArm(SP, lerp(.05, 1, easeOut((lt - .25) / 1.7)), { curl: .15 + .12 * Math.sin(lt * 8), seed: 3300, hand: 1.3 }).svg, '0 0 900 950', { pos: [-394, 2, -236], anchor: [0, 0], flat: true, scale: .82, renderOrder: 3, res: 1 });
-  // doorframe right at the lens (POV)
-  for (const sg of [-1, 1]) await cut(S, shape([[0, 0], [160, 0], [160, 1300], [0, 1300]], '#120d20', 2990 + sg, 6) + ticks(20, 10, 20, 150, 1280, 40, 2, 2992 + sg, { c: '#2b2140', ang: 1.57, spread: .05 }), '-10 0 180 1300', { pos: [sg * 300, 0, 1050], anchor: [80, 1300], blur: 10, depthWrite: false });
+  const S = newS(C.cobDD, '#0e1233', 900, 3600);
+  await underSet(S);
+  S.frac = lt => lerp(.06, .93, easeOut((lt - .1) / 2.5));
+  S.armAt = (lt, t) => snakeArm(S.frac(lt), .1 + .1 * Math.sin(lt * 6), t, true, false);
+  S.arm = await cut(S, (lt, t) => S.armAt(lt, t).svg, '0 0 540 1080', { pos: [0, HU, 0], anchor: [270, 0], scale: HU / 1080, billboard: true, res: 1.8 });
+  // Mak from behind, right at the lens: crew-cut head, ear, shoulder with the plaid sash (dark, out of focus)
+  const makBackSvg = shape(blob(0, -170, 130, 150, 3400, .05, 18, 0, .1), '#3a2a3e', 3401, 5) + clipped(blob(0, -170, 130, 150, 3400, .05, 18, 0, .1), fillOnly([[-160, -340], [160, -340], [150, -230], [-150, -230]], C.hair) + dots(80, -130, -330, 130, -230, 2, 3402, C.cobL, .5)) +
+    shape(blob(-128, -170, 26, 42, 3403, .08, 10), '#4a3446', 3404, 4) +
+    shape([[-260, 40], [-80, -10], [80, -10], [260, 40], [300, 400], [-300, 400]], C.cobDD, 3405, 5) + shape([[-260, 60], [-180, 30], [140, 400], [40, 400]], C.redD, 3406, 4);
+  await cut(S, makBackSvg, '-320 -340 640 760', { pos: [-285, 240, 1000], anchor: [0, 0], scale: .44, blur: 5, depthWrite: false, renderOrder: 4 });
   S.update = (lt, t) => {
-    S.tickRoom(t);
-    const step = Math.sin(lt * 5.5);
-    setCam(V(40 + Math.sin(lt * 2.7) * 10, 640 + Math.abs(step) * 10, lerp(1750, 1400, ease(lt / 2.7))), V(20, lerp(260, 120, ease(lt / 2.0)), 80), lerp(46, 40, ease(lt / 2.7)), step * .01);
+    const a = S.armAt(lt, t), tipY = HU - a.tip[1] * HU / 1080; S.tickUnder(t, a.tip);
+    const shake = Math.sin(t * 23) * 2;
+    setCam(V(lerp(-260, -200, ease(lt / 2.7)) + shake, 330, lerp(1640, 1500, ease(lt / 2.7))), V(0, lerp(560, Math.max(200, tipY), ease(lt / 2.5)), 0), lerp(44, 38, ease(lt / 2.7)), shake * .002 - .02);
   };
   return S;
 };
