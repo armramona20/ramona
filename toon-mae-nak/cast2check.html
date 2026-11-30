@@ -1,0 +1,16 @@
+<!doctype html><html><body style="margin:0;background:#2a2d3f">
+<svg id="s" width="2600" height="1500" viewBox="0 0 2600 1500"></svg>
+<script src="kit.js"></script><script src="cast.js"></script><script src="cast2.js"></script>
+<script>
+const it=[
+ ['translate(230 560) scale(1)', nak({expr:'soft'})],
+ ['translate(640 560) scale(1)', nak({expr:'eerie',look:1})],
+ ['translate(1050 560) scale(1)', nak({expr:'ghost',baby:false})],
+ ['translate(1460 560) scale(1)', mak({expr:'happy'})],
+ ['translate(1880 560) scale(1)', mak({expr:'shock'})],
+ ['translate(2300 560) scale(1)', mak({expr:'smug',shrug:1})],
+ ['translate(300 1350) scale(1)', oldWoman({talk:.7})],
+ ['translate(800 1350) scale(1)', g('',nakHairBack({})+nakHead({expr:'dead'}))],
+];
+document.getElementById('s').innerHTML=it.map(([t,s])=>`<g transform="${t}">${s}</g>`).join('');
+</script></body></html>
