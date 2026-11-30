@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#1d2233;font-family:'Noto Sans Thai','Kanit',sans-serif;color:#fff;width:1600px}
+h1{margin:0;padding:36px 48px 8px;font-size:44px}
+p.sub{margin:0 48px 20px;color:#aab;font-size:22px}
+.row{display:flex;align-items:flex-end;gap:6px;margin:0 32px 18px;padding:84px 16px 10px;background:#272d42;border-radius:24px;position:relative}
+.label{position:absolute;left:28px;top:18px}
+.label b{font-size:46px;color:#ffcf3a;margin-right:14px}.label span{font-size:24px;color:#cfd3e6}
+.big{width:300px}.small{width:210px}
+.cap{text-align:center;font-size:18px;color:#9aa0b8;margin-top:-6px}
+.cell{display:flex;flex-direction:column}
+.faces{display:grid;grid-template-columns:repeat(3,130px);gap:6px;margin-left:auto;align-self:center}
+.faces div{background:#1d2233;border-radius:12px;overflow:hidden;height:130px}
+.faces svg{width:130px;height:130px}
+</style></head><body>
+<h1>ตัวละคร Coded Shorts · เลือก 1 แบบ</h1>
+<p class="sub">ท่าทาง: ยืน · พูด · ชี้ · ยักไหล่ · ดีใจ  —  ด้านขวา: รูปปากสำหรับลิปซิงก์ (ปิด / อา / โอ / อี / ยิ้มกว้าง / กะพริบตา)</p>
+<div id="rows"></div>
+<script src="character.js"></script>
+<script>
+const keys=['pun','tum','praew'], poses=['idle','talk','point','shrug','happy'];
+const th={idle:'ยืน',talk:'พูด',point:'ชี้',shrug:'ยักไหล่',happy:'ดีใจ'};
+const faces=[{mouth:'smile'},{mouth:'open'},{mouth:'o'},{mouth:'ee'},{mouth:'grin'},{eyes:'blink'}];
+document.getElementById('rows').innerHTML=keys.map((k,i)=>{
+  const L=LOOKS[k];
+  return `<div class="row"><div class="label"><b>${'ABC'[i]} · ${L.name}</b><span>${L.tag}</span></div>
+   ${poses.map((p,j)=>`<div class="cell ${j?'small':'big'}">${character(L,POSES[p])}<div class="cap">${th[p]}</div></div>`).join('')}
+   <div class="faces">${faces.map(f=>`<div>${character(L,f).replace('viewBox="0 0 300 600"','viewBox="45 45 210 210"')}</div>`).join('')}</div></div>`}).join('');
+</script></body></html>
