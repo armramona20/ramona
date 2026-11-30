@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#2a2d3f">
+<svg id="s" width="2400" height="1300" viewBox="0 0 2400 1300"></svg>
+<script src="kit.js"></script><script src="cast.js"></script>
+<script>
+const items=[
+ ['translate(250 560) scale(.9)', nak({expr:'soft'})],
+ ['translate(720 560) scale(.9)', nak({expr:'ghost'})],
+ ['translate(1180 560) scale(.9)', mak({expr:'happy'})],
+ ['translate(1620 560) scale(.9)', mak({expr:'shock',shrug:0})],
+ ['translate(2080 560) scale(.9)', mak({expr:'smug',shrug:1,tilt:-6})],
+ ['translate(250 1180) scale(.8)', oldWoman({talk:.6})],
+ ['translate(700 1180) scale(.55)', nakBack({})],
+ ['translate(1150 1200) scale(1.6)', makWalk(.2)],
+ ['translate(1600 1200) scale(1.4)', villager({pad:1})],
+];
+document.getElementById('s').innerHTML=items.map(([t,s])=>`<g transform="${t}">${s}</g>`).join('');
+</script></body></html>

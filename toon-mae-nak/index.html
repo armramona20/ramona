@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}#v{width:1080px;height:1920px}</style></head>
+<body><div id="v"></div>
+<script src="kit.js"></script><script src="cast.js"></script><script src="scenes.js"></script>
+<script>
+window.DURATION = DURATION;
+window.renderAt = t => { document.getElementById('v').innerHTML = frameAt(t); };
+window.ready = async () => true;
+const q = new URLSearchParams(location.search); if (q.has('t')) renderAt(+q.get('t'));
+</script></body></html>
