@@ -13,8 +13,8 @@ chromashift=cbh=2:crh=-2,\
 colorbalance=rs=.04:gs=.0:bs=-.03:rm=.03:bm=-.02,\
 curves=all='0/0.05 0.5/0.5 1/0.97',\
 vignette=angle=PI/5,\
-noise=c0s=7:c0f=t,\
+noise=c0s=4:c0f=t,\
 format=yuv420p,\
 subtitles=captions.ass:fontsdir=assets/fonts[v];[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]" \
--map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart mae-nak-test.mp4
+-map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 23 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart mae-nak-test.mp4
 echo "done -> mae-nak-test.mp4"
