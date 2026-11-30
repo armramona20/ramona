@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script src="kit.js"></script><script src="cast.js"></script><script src="scenes.js"></script>
+<script type="module">
+// "Under the house" as a 2.5D diorama: hand-inked SVG cut-outs placed in real 3D space,
+// filmed by a perspective camera that dollies, cranes and arcs through the stilts.
+import * as THREE from 'three';
+const T0 = 4.45, LEN = 4.45;            // global time of this shot
+window.DURATION = LEN;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.cobDD);
+scene.fog = new THREE.Fog(new THREE.Color('#0e1233'), 900, 3600);
+const camera = new THREE.PerspectiveCamera(48, 1080 / 1920, 5, 9000);
+
+// ---- SVG -> canvas texture ----
+async function paint(canvas, svg, vb, blur = 0) {
+  const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="${vb}" preserveAspectRatio="none">${DEFS}${svg}</svg>`;
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(doc); await img.decode();
+  const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.filter = blur ? `blur(${blur}px)` : 'none'; ctx.drawImage(img, 0, 0); ctx.filter = 'none';
+}
+async function texPlane(svg, vb, cw, ch, w, h, o = {}) {
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  await paint(cv, svg, vb, o.blur || 0);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: o.alphaTest ?? 0.02, side: THREE.DoubleSide, fog: o.fog ?? true, depthWrite: o.depthWrite ?? true });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); mesh.userData = { cv, t, vb }; return mesh;
+}
+
+// ---- world: ground y=0, floor of the house above at y=900, gap at (0,900,0) ----
+const HUSE = 900;
+let ready = (async () => {
+  // floor underside (seen from below): planks, cross beams, the glowing gap
+  let ceil = `<rect x="0" y="0" width="2000" height="2000" fill="${C.woodND}"/>`;
+  for (let i = 0; i < 16; i++) ceil += `<rect x="${i * 125}" y="0" width="125" height="2000" fill="${i % 2 ? C.woodN : '#30264a'}"/>` + ink([[i * 125, 0], [i * 125 + 2, 2000]], 4, 1100 + i) + ticks(14, i * 125 + 15, 0, i * 125 + 110, 2000, 40, 2, 1120 + i, { c: '#191330', ang: 1.57, spread: .06 });
+  [300, 700, 1300, 1700].forEach((y, i) => ceil += shape([[0, y - 40], [2000, y - 40], [2000, y + 40], [0, y + 40]], '#241c3d', 1140 + i, 5) + ticks(20, 0, y - 35, 2000, y + 35, 40, 2, 1150 + i, { c: '#120d22', ang: 0, spread: .05 }));
+  ceil += `<circle cx="1000" cy="1000" r="230" fill="url(#glow)"/>` + shape([[1000 - 7, 940], [1000 + 7, 940], [1000 + 7, 1060], [1000 - 7, 1060]], '#ffd98a', 1160, 3);
+  const ceiling = await texPlane(ceil, '0 0 2000 2000', 2048, 2048, 3000, 3000, { fog: true });
+  ceiling.rotation.x = Math.PI / 2; ceiling.position.set(0, HUSE, 0); scene.add(ceiling);
+
+  // mud ground with the warm patch under the gap and a puddle
+  let gr = `<rect x="0" y="0" width="2000" height="2000" fill="#1b1d3a"/>` + ticks(500, 0, 0, 2000, 2000, 16, 2.2, 1200, { c: '#0b0c1f', ang: 0, spread: .4 }) + dots(300, 0, 0, 2000, 2000, 2.4, 1201, '#2d3160', .8);
+  gr += fillOnly(blob(1000, 1000, 200, 120, 1202, .1, 16), C.sal, .22) + shape(blob(1040, 1030, 150, 70, 1203, .12, 14), '#2e3a78', 1204, 4) + ink([[960, 1010], [1080, 1012]], 3, 1205, { c: C.cobL, op: .8 });
+  gr += ticks(160, 0, 0, 2000, 260, 26, 2.6, 1206, { c: '#0a0c22', ang: -1.57, spread: .5 });
+  const ground = await texPlane(gr, '0 0 2000 2000', 2048, 2048, 3400, 3400);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 0); scene.add(ground);
+
+  // the world outside, seen between the stilts (backdrop, no fog)
+  const out = g('translate(0 -150)', sky(0, { mx: 1150, my: 520 }) + palms(1050, 1210, C.cobDD, 9, [-500, 1700]) + water(0, 1050, 1500, 1150));
+  const back = await texPlane(out, '-500 0 2200 1400', 2048, 1304, 6200, 3950, { fog: false });
+  back.position.set(0, 1200, -2900); scene.add(back);
+
+  // stilts: inked posts as camera-facing cut-outs; near ones pre-blurred (depth of field)
+  const postSvg = sd => shape([[8, 0], [88, 0], [90, 1080], [6, 1080]], C.woodN, sd, 6) + clipped([[8, 0], [88, 0], [90, 1080], [6, 1080]], fillOnly([[0, 0], [40, 0], [30, 1080], [0, 1080]], C.woodND) + ticks(26, 14, 20, 82, 1060, 50, 2.2, sd + 1, { c: '#1b1530', ang: 1.57, spread: .05 }) + fillOnly([[0, 980], [100, 960], [100, 1080], [0, 1080]], '#120d22', .6));
+  window.posts = [];
+  const spots = [[-560, 300], [520, 260], [-430, -520], [400, -560], [-160, -1200], [320, -1250], [-760, -1300], [800, -1000], [-250, 1050, 1], [330, 1150, 1], [-700, 700], [760, 640]];
+  for (let i = 0; i < spots.length; i++) {
+    const [x, z, near] = spots[i];
+    const p = await texPlane(postSvg(1300 + i * 7), '0 0 96 1080', 192, 2048, 90, HUSE + 20, { blur: near ? 7 : 0, alphaTest: near ? 0.01 : 0.02, depthWrite: !near });
+    p.position.set(x, HUSE / 2, z); scene.add(p); posts.push(p);
+  }
+
+  // volumetric light shaft from the gap (additive cone)
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(14, 320, HUSE, 40, 1, true), new THREE.MeshBasicMaterial({ color: '#ffb48a', transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  shaft.position.set(0, HUSE / 2, 0); scene.add(shaft);
+
+  // drifting mist sheets at several depths
+  const mistSvg = `<ellipse cx="500" cy="128" rx="440" ry="80" fill="${C.lilac}" opacity=".55"/>`;
+  window.mists = [];
+  for (let i = 0; i < 7; i++) {
+    const m = await texPlane(mistSvg, '0 0 1000 256', 512, 128, 1300, 330, { blur: 18, depthWrite: false, alphaTest: 0 });
+    m.material.opacity = 0.32; m.position.set(-900 + i * 330, 70 + (i % 3) * 40, -1400 + i * 360); scene.add(m); mists.push(m);
+  }
+
+  // fireflies
+  const ff = document.createElement('canvas'); ff.width = ff.height = 64; const fx = ff.getContext('2d');
+  const gr2 = fx.createRadialGradient(32, 32, 0, 32, 32, 32); gr2.addColorStop(0, 'rgba(255,246,200,1)'); gr2.addColorStop(.25, 'rgba(242,193,78,.6)'); gr2.addColorStop(1, 'rgba(242,193,78,0)'); fx.fillStyle = gr2; fx.fillRect(0, 0, 64, 64);
+  const r = R(1400), pos = [];
+  for (let i = 0; i < 40; i++) pos.push((r() - .5) * 2200, 120 + r() * 650, -1500 + r() * 2600);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  window.flies = new THREE.Points(geo, new THREE.PointsMaterial({ size: 26, map: new THREE.CanvasTexture(ff), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  window.flyBase = pos.slice(); scene.add(flies);
+
+  // the arm: one cut-out plane, redrawn every frame
+  window.arm = await texPlane('', '0 0 540 1080', 1024, 2048, 450, HUSE);
+  arm.position.set(0, HUSE / 2, 0); scene.add(arm);
+})();
+
+// ---- camera path (low, between the stilts, crane up to the gap, then follow the hand down) ----
+const camPath = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(260, 170, 1900), new THREE.Vector3(170, 260, 1450), new THREE.Vector3(40, 300, 1050),
+  new THREE.Vector3(-170, 230, 760), new THREE.Vector3(-260, 120, 560)]);
+const SPINE = [[270, 0], [330, 280], [200, 590], [340, 900], [250, 1150], [300, 1290]];
+const toWorld = ([x, y]) => new THREE.Vector3((x - 270) / 540 * 450, HUSE - y / 1080 * HUSE, 0);
+
+window.renderAt = async (lt) => {
+  await ready;
+  const t = T0 + lt;
+  // arm growth (same beats as the 2D version): slow emerge, then a long fast stretch, then grab
+  const frac = lt < 2.0 ? .2 * ease(lt / 2.0) : lerp(.2, 1, easeOut((lt - 2.0) / 1.45));
+  const grab = lt > 3.45, curl = grab ? clamp((lt - 3.45) * 4, 0, .9) : 0;
+  const sp = partial(SPINE, frac), tip = sp[sp.length - 1];
+  let a = g('translate(270 0) scale(.78) translate(-270 0)', longArm(SPINE, frac, curl));
+  if (!grab || lt < 3.7) a += lime(270 + (330 - 270) * .78, 1050, 22, 0, 764); else a += g('translate(270 0) scale(.78) translate(-270 0)', lime(tip[0] + 30, tip[1] + 30, 26, 0, 764));
+  await paint(arm.userData.cv, a, '0 0 540 1080'); arm.userData.t.needsUpdate = true;
+
+  // camera: position along the path; aim from the gap down to the hand
+  const u = ease(lt / LEN);
+  camera.position.copy(camPath.getPoint(u));
+  const tipW = toWorld([270 + (tip[0] - 270) * .78, tip[1] * .78]);
+  const aimY = lt < 1.6 ? lerp(520, 820, ease(lt / 1.6)) : lerp(820, Math.max(60, tipW.y - 40), ease((lt - 1.6) / 2.2));
+  camera.lookAt(new THREE.Vector3(0, aimY, 0));
+  camera.rotateZ(Math.sin(t * 0.9) * 0.012);                     // handheld drift
+  camera.fov = lerp(50, 40, ease((lt - 3.2) / 1.25)); camera.updateProjectionMatrix(); // push on the grab
+
+  // cut-outs face the camera (yaw only)
+  for (const p of [...posts, arm]) p.rotation.y = Math.atan2(camera.position.x - p.position.x, camera.position.z - p.position.z);
+  mists.forEach((m, i) => { m.position.x = -900 + i * 330 + ((t * (24 + i * 6)) % 600) - 300; m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); });
+  const fp = flies.geometry.attributes.position;
+  for (let i = 0; i < fp.count; i++) { fp.setX(i, flyBase[i * 3] + Math.sin(t * .7 + i) * 40); fp.setY(i, flyBase[i * 3 + 1] + Math.cos(t * .9 + i * 1.3) * 25); }
+  fp.needsUpdate = true;
+  flies.material.opacity = .6 + .4 * Math.sin(t * 2.3);
+  renderer.render(scene, camera);
+};
+window.ready = () => ready;
+const q = new URLSearchParams(location.search); if (q.has('t')) ready.then(() => renderAt(+q.get('t')));
+</script></body></html>

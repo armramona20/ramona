@@ -1,0 +1,15 @@
+{
+  "name": "toon-mae-nak",
+  "version": "1.0.0",
+  "description": "คลิปทดลองแนวการ์ตูนเล่าเรื่องสั้นสำหรับ YouTube Shorts, Reels และเพจ **(ไม่ใช่คลิปขายของ ห้ามติดตะกร้า TikTok Shop)** ทุกเฟรมวาดด้วยโค้ด ไม่ใช้ AI สร้างภาพ ไม่ใช้ภาพสต็อก ตัวละครทุกตัวออกแบบขึ้นใหม่สำหรับเรื่องนี้",
+  "main": "cast.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

@@ -2,3 +2,6 @@ build-raw.mp4
 mix.wav
 render.log
 captions.ass
+node_modules/
+build-raw-3d.mp4
+shot3d-raw.mp4
